@@ -144,10 +144,9 @@
   <p class="lede">A G-code-level framework that converts a slicer's layer-by-layer G-code into <strong>continuous, multi-wall helical toolpaths</strong> for standard three-axis FDM (fused deposition modeling) printers, including models with branches.</p>
   <p>A helical toolpath keeps the nozzle extruding while <em>z</em> rises continuously, which removes seams and the non-extrusion moves between layers. Vase mode does this only for a single wall. The proposed method allows the user to choose the wall count, can print models with branches, and works with an unmodified slicer and printer firmware.</p>
   <div class="stats">
-    <div class="stat"><b>83.1–94.4%</b><span>less non-extrusion distance on branching models</span></div>
+    <div class="stat"><b>83.1–94.4%</b><span>less non-extrusion distance and <strong>52–67%</strong> shorter estimated print time (<em>W</em> = 1) on branching models</span></div>
     <div class="stat"><b>0.0 mm</b><span>non-extrusion distance on non-branching models</span></div>
     <div class="stat"><b>72 / 72</b><span>test prints completed</span></div>
-    <div class="stat"><b>52–67%</b><span>shorter estimated print time on branching models (<em>W</em> = 1)</span></div>
     <div class="stat"><b><small>within</small> 0.3%</b><span>height error vs. design</span></div>
     <div class="stat"><b><small>within</small> 2.5%</b><span>wall-thickness error vs. nominal</span></div>
   </div>
