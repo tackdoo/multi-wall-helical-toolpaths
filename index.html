@@ -282,7 +282,7 @@
     <figure><div class="gv-t">Layer-by-layer (Bambu Studio, <em>W</em> = 1)</div><canvas id="gv-a" aria-label="Layer-by-layer toolpath"></canvas><figcaption id="gv-sa"></figcaption></figure>
     <figure><div class="gv-t">Proposed, <em>W</em> = 1</div><canvas id="gv-b" aria-label="Proposed helical toolpath"></canvas><figcaption id="gv-sb"></figcaption></figure>
   </div>
-  <div class="gv-leg"><i class="e"></i> extrusion (colour = height) <i class="t"></i> non-extrusion move</div>
+  <div class="gv-leg"><i class="e"></i> extrusion <i class="t"></i> non-extrusion move</div>
   <div class="note" id="gv-msg" style="text-align:center"></div>
   <p class="note">The time shown is only a path-length estimate that ignores acceleration, extrusion rate and layer cooling; measured and slicer-estimated print times are in the tables above.</p>
 </div>
@@ -302,7 +302,7 @@
 .gv-open { font-weight:400; font-size:.75rem; color:var(--muted); border:1px solid var(--line); border-radius:5px; padding:1px 7px; margin-left:6px; cursor:pointer; background:#fff; }
 .gv-leg { text-align:center; font-size:.8rem; color:var(--muted); margin-top:6px; }
 .gv-leg i { display:inline-block; width:22px; height:3px; vertical-align:middle; margin:0 4px 0 12px; }
-.gv-leg i.e { background:linear-gradient(90deg,#1f5fa8,#14958f); } .gv-leg i.h { background:#16202b; }
+.gv-leg i.e { background:#1f6fb5; } .gv-leg i.h { background:#16202b; }
 .gv-views { display:inline-flex; gap:4px; }
 .gv-leg i.t { background:#d6453d; height:2px; }
 @media (max-width:620px) { .gv-pair { grid-template-columns:1fr; } }
@@ -336,7 +336,7 @@ function build(canon){
   }
   return {info,n,P,cum,cumT,cnt,bands,tr,fl,total:c,totalA:c+t};
 }
-const col=b=>{const t=b/(NB-1);return 'rgb('+Math.round(31-11*t)+','+Math.round(95+54*t)+','+Math.round(168-25*t)+')';};
+const col=b=>'#1f6fb5';
 const SPEED=100; // mm/s, the same constant speed for both toolheads (illustrative)
 const tMax=()=>Math.max(...data.filter(Boolean).map(q=>q.totalA));
 function kOf(D,frac){ const L=frac*tMax(); let lo=0,hi=D.n; while(lo<hi){const m=(lo+hi+1)>>1; if(D.cum[m]+D.cumT[m]<=L) lo=m; else hi=m-1;} return lo; }
