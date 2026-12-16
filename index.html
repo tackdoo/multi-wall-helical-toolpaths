@@ -62,6 +62,7 @@
   .mfig { display:flex; gap:10px; justify-content:center; align-items:center; height:150px; margin:4px 0 8px; }
   .mfig img, .mfig svg { max-height:150px; max-width:100%; width:auto; height:auto; object-fit:contain; }
   .mfig svg { width:100%; height:150px; }
+  .mfig.tall { height:270px; } .mfig.tall svg { height:270px; max-height:270px; }
   .mfig svg text { font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif; }
   .mfig figure { margin:0; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; }
   .mfig figure img { max-height:120px; border:0; padding:0; background:transparent; }
@@ -86,12 +87,14 @@
   .cap { font-size:.88rem; font-weight:650; margin:26px 0 6px; text-align:center; }
   .tbl { overflow-x:auto; margin:6px 0 4px; }
   table { border-collapse:collapse; width:100%; font-size:.86rem; background:#fff; border:1px solid var(--line); }
-  th, td { padding:7px 10px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  th, td { padding:7px 10px; text-align:center; border-bottom:1px solid var(--line); white-space:nowrap; font-variant-numeric:tabular-nums; }
   th { background:#eef3f8; font-weight:650; font-size:.8rem; }
-  th:first-child, td:first-child { text-align:left; position:sticky; left:0; background:inherit; }
+  th, td { text-align:center; }
+  th:first-child, td:first-child { text-align:left; position:sticky; left:0; }
+  th:first-child { background:#eef3f8; }
   td:first-child { background:#fff; font-weight:550; }
-  th.g, td.g { text-align:center; }
-  tr.grp td { background:#f4f7fa; font-size:.78rem; font-weight:650; color:var(--muted); text-align:left; letter-spacing:.04em; }
+  .t5 th:last-child, .t5 td:last-child { text-align:left; }
+  tr.grp td, tr.grp td:first-child { background:#f4f7fa; font-size:.78rem; font-weight:650; color:var(--muted); text-align:left; letter-spacing:.04em; }
   td.hi { font-weight:700; color:var(--blue); }
 
   figure { margin:16px 0; text-align:center; }
@@ -110,12 +113,11 @@
 <div class="banner"><div class="wrap">
   <p class="eyebrow">M.S. Thesis · Pusan National University</p>
   <h1>Design and Validation of Multi-Wall Helical Toolpaths for Three-Axis Material Extrusion</h1>
-  <p class="ko">3축 재료 압출을 위한 다중벽 나선형 경로의 설계와 검증</p>
   <p class="meta">Taekgwan Nam · Department of Information Convergence Engineering · Advisor: Prof. Youngjin Park</p>
 </div></div>
 
 <nav class="bar"><div class="wrap" id="bar">
-  <a href="#abstract">Abstract</a><a href="#problem">Problem</a><a href="#method">Method</a><a href="#results">Results</a><a href="#conclusion">Conclusion</a><a href="#references">References</a>
+  <a href="#abstract">Abstract</a><a href="#problem">Problem</a><a href="#method">Method</a><a href="#results">Results</a><a href="#limits">Limitations</a><a href="#conclusion">Conclusion</a><a href="#references">References</a>
 </div></nav>
 
 <main><div class="wrap">
@@ -125,8 +127,8 @@
   <p class="lede">A post-processor that converts a slicer's layer-by-layer G-code into <strong>continuous, multi-wall helical toolpaths</strong> for standard three-axis printers, including models that branch and merge.</p>
   <p>A helical path keeps the nozzle extruding while it climbs, so layer changes no longer leave seams or cost non-extrusion moves. Vase mode does this for a single wall only. Here the user picks the wall count, branching and merging shapes are supported, and neither the slicer nor the printer firmware changes.</p>
   <div class="stats">
-    <div class="stat"><b>83.1–94.4%</b><span>less non-extrusion travel on branching models</span></div>
-    <div class="stat"><b>0.0 mm</b><span>non-extrusion travel on models without branches</span></div>
+    <div class="stat"><b>83.1–94.4%</b><span>less non-extrusion distance on branching models</span></div>
+    <div class="stat"><b>0.0 mm</b><span>non-extrusion distance on models without branches</span></div>
     <div class="stat"><b>72 / 72</b><span>test prints completed</span></div>
     <div class="stat"><b>52–67%</b><span>shorter estimated print time on branching models (<em>W</em> = 1)</span></div>
     <div class="stat"><b><small>within</small> 0.3%</b><span>height error vs. design</span></div>
@@ -154,20 +156,21 @@
       <div class="mfig"><figure><img src="img/conc.png" alt="Concentric bottom layer"><figcaption>concentric</figcaption></figure><figure><img src="img/grid.png" alt="Lattice infill"><figcaption>15% lattice</figcaption></figure></div>
       <p>Fill under branches and merges so the walls above are held.</p></div>
     <div class="card step" data-n="3"><h3>One helical path</h3>
-      <div class="mfig">
-        <svg viewBox="0 0 250 150" role="img" aria-label="Walls C0 to C2 linked into one path while height rises">
-          <g fill="none" stroke="#0f62b8" stroke-width="2.2" stroke-linejoin="round">
-            <rect x="20" y="22" width="100" height="100" rx="2"/><rect x="36" y="38" width="68" height="68" rx="2" stroke="#0b8a8a"/>
-            <rect x="52" y="54" width="36" height="36" rx="2" stroke="#12a150"/>
-          </g>
-          <g font-size="10" fill="#5b6b7b"><text x="22" y="16">C₀</text><text x="38" y="33">C₁</text><text x="54" y="49">C₂</text></g>
-          <path d="M150 122 q40 -10 70 0 q-40 -16 -70 -22 q40 -10 70 0 q-40 -16 -70 -22 q40 -10 70 0 q-40 -16 -70 -22" fill="none" stroke="#0f62b8" stroke-width="2.4"/>
-          <path d="M232 30 v94" stroke="#5b6b7b" stroke-width="1.2" stroke-dasharray="3 3"/>
-          <text x="190" y="22" font-size="10" fill="#5b6b7b">height ↑</text>
-        </svg>
-      </div>
+      <div class="mfig tall"><svg viewBox="0 0 290 345" role="img" aria-label="A continuous helical path climbing from start to end, and its height rising linearly with accumulated xy distance">
+<polygon points="50,139 263,163 240,242 27,217" fill="#dadee3" stroke="#c5ccd3"/><polygon points="27,217 240,242 240,248 27,223" fill="#a9afb6"/>
+<path d="M140,204 H206 C231,204 228,171 209,160 L90,130 C68,126 62,148 80,159 H206 C231,159 228,127 209,116 L90,86 C68,82 62,104 80,115 H206 C231,115 228,84 209,73 L90,43 C68,39 62,61 80,72 H140" fill="none" stroke="#2a78b5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M198,200 l9,4 l-9,4 z" fill="#1f77b4"/><path d="M198,155 l9,4 l-9,4 z" fill="#1f77b4"/><path d="M198,111 l9,4 l-9,4 z" fill="#1f77b4"/>
+<circle cx="140" cy="204" r="5" fill="#237a23"/><circle cx="140" cy="72" r="5" fill="#7a4f9c"/>
+<line x1="60" y1="187" x2="136" y2="203" stroke="#237a23"/><line x1="145" y1="71" x2="228" y2="59" stroke="#7a4f9c"/>
+<text x="10" y="184" font-size="12" fill="#237a23">Start</text><text x="230" y="58" font-size="12" fill="#7a4f9c">End</text>
+<g stroke="#9aa3ab" stroke-dasharray="3 3"><line x1="47" y1="291" x2="272" y2="291"/><line x1="47" y1="276" x2="272" y2="276"/><line x1="47" y1="261" x2="272" y2="261"/></g>
+<g stroke="#333" stroke-width="1.2"><line x1="47" y1="306" x2="47" y2="254"/><line x1="47" y1="306" x2="282" y2="306"/></g>
+<line x1="47" y1="306" x2="270" y2="261" stroke="#2a78b5" stroke-width="2.4"/>
+<g font-size="11" fill="#16202b" text-anchor="end"><text x="41" y="310">0</text><text x="41" y="295"><tspan font-style="italic">H</tspan></text><text x="41" y="280">2<tspan font-style="italic">H</tspan></text><text x="41" y="265">3<tspan font-style="italic">H</tspan></text></g>
+<text x="47" y="247" font-size="11" fill="#16202b" text-anchor="middle">Height</text>
+<text x="165" y="330" font-size="11" fill="#16202b" text-anchor="middle">Accumulated <tspan font-style="italic">xy</tspan> distance</text>
+</svg></div>
       <p>Link all walls of a block; height rises with distance.</p></div>
-    <div class="card step" data-n="4"><h3>Plan the travel</h3>
+    <div class="card step" data-n="4"><h3>Plan non-extrusion moves</h3>
       <div class="mfig"><svg viewBox="0 0 250 150" role="img" aria-label="Straight move from S to T is blocked by a tall printed block; A* finds a detour over it"><line x1="14" y1="128" x2="236" y2="128" stroke="#9aa7b4" stroke-width="3"/><rect x="30" y="100" width="32" height="28" fill="#c9d3dc" stroke="#7d8b99"/><rect x="108" y="38" width="34" height="90" fill="#c9d3dc" stroke="#7d8b99"/><rect x="190" y="96" width="32" height="32" fill="#c9d3dc" stroke="#7d8b99"/><path d="M46 100 L206 96" stroke="#d6453d" stroke-width="1.8" stroke-dasharray="4 3" fill="none"/><path d="M46 100 V24 H206 V94" stroke="#0f62b8" stroke-width="2.4" fill="none" stroke-linejoin="round"/><path d="M200 86 l6 9 l6 -9 z" fill="#0f62b8"/><circle cx="46" cy="100" r="4" fill="#12a150"/><circle cx="206" cy="96" r="4" fill="#9467bd"/><text x="36" y="94" font-size="12" font-weight="600" fill="#12a150" text-anchor="end">S</text><text x="216" y="92" font-size="12" font-weight="600" fill="#9467bd">T</text><g font-size="9" fill="#5b6b7b"><text x="60" y="142"><tspan fill="#d6453d">- - -</tspan> blocked</text><text x="130" y="142"><tspan fill="#0f62b8">——</tspan> A* detour</text></g></svg></div>
       <p>A* finds a detour that avoids the printed parts.</p></div>
   </div>
@@ -175,10 +178,10 @@
 
 <section id="results">
   <h2>Results</h2>
-  <p class="note">Eight models, wall count <em>W</em> = 1–3, three prints each; Bambu Lab P1S, PLA Basic. Table numbers refer to the thesis. Travel is computed from the G-code; estimated times and filament come from Bambu Studio.</p>
+  <p class="note">Eight models, wall count <em>W</em> = 1–3, three prints each; Bambu Lab P1S, PLA Basic. Table numbers refer to the thesis. Non-extrusion distance is computed from the G-code; estimated times and filament come from Bambu Studio.</p>
 
   <div class="cap">Table 5. Test models</div>
-  <div class="tbl"><table>
+  <div class="tbl"><table class="t5">
     <tr><th>Model</th><th>x (mm)</th><th>y (mm)</th><th>z (mm)</th><th style="text-align:left">Feature</th></tr>
     <tr class="grp"><td colspan="5">No branching or merging</td></tr>
     <tr><td>Cylinder</td><td>40.0</td><td>40.0</td><td>100.0</td><td style="text-align:left">Constant cross-section</td></tr>
@@ -193,7 +196,7 @@
   </table></div>
   <div class="models"><figure><img src="img/m_cylinder.png" alt="Cylinder model"><figcaption>Cylinder</figcaption></figure><figure><img src="img/m_twist.png" alt="Twist Vessel model"><figcaption>Twist Vessel</figcaption></figure><figure><img src="img/m_star.png" alt="Star Vessel model"><figcaption>Star Vessel</figcaption></figure><figure><img src="img/m_y.png" alt="Y model"><figcaption>Y</figcaption></figure><figure><img src="img/m_x.png" alt="X model"><figcaption>X</figcaption></figure><figure><img src="img/m_square.png" alt="Square Lattice model"><figcaption>Square Lattice</figcaption></figure><figure><img src="img/m_trefoil.png" alt="Trefoil model"><figcaption>Trefoil</figcaption></figure><figure><img src="img/m_antler.png" alt="Antler model"><figcaption>Antler</figcaption></figure></div><p class="figcap">The eight test models.</p>
 
-  <div class="cap">Table 7. Non-extrusion travel (mm) and reduction versus layer-by-layer</div>
+  <div class="cap">Table 7. Non-extrusion distance (mm) and reduction versus layer-by-layer</div>
   <div class="tbl"><table>
     <tr><th rowspan="2">Model</th><th colspan="3" class="g">Layer-by-layer</th><th colspan="3" class="g">Proposed</th><th colspan="3" class="g">Reduction (%)</th></tr>
     <tr><th>W=1</th><th>W=2</th><th>W=3</th><th>W=1</th><th>W=2</th><th>W=3</th><th>W=1</th><th>W=2</th><th>W=3</th></tr>
@@ -222,11 +225,11 @@
     <tr><td>Antler</td><td>2,316</td><td class="hi">902</td><td>3,438</td><td class="hi">903</td><td>4,582</td><td class="hi">900</td></tr>
   </table></div>
 
-  <div class="cap">Table 10. Where the reduction comes from (travel, mm, <em>W</em> = 1)</div>
+  <div class="cap">Table 10. Where the reduction comes from (non-extrusion distance, mm, <em>W</em> = 1)</div>
   <div class="tbl"><table>
     <tr><th>Stage</th><th>Y</th><th>X</th><th>Square Lattice</th><th>Trefoil</th><th>Antler</th></tr>
     <tr><td>Layer-by-layer, full lattice</td><td>56,693.7</td><td>82,280.9</td><td>90,788.2</td><td>64,815.7</td><td>54,773.3</td></tr>
-    <tr><td>+ Travel re-planned, infill regenerated</td><td>17,304.6</td><td>23,616.7</td><td>65,416.2</td><td>35,833.6</td><td>38,745.1</td></tr>
+    <tr><td>+ Non-extrusion moves re-planned, infill regenerated</td><td>17,304.6</td><td>23,616.7</td><td>65,416.2</td><td>35,833.6</td><td>38,745.1</td></tr>
     <tr><td>+ Infill only in transition zones</td><td>13,756.5</td><td>20,928.1</td><td>62,411.3</td><td>30,984.1</td><td>32,770.8</td></tr>
     <tr><td>+ Reordering and helical conversion</td><td class="hi">3,473.4</td><td class="hi">6,176.6</td><td class="hi">13,157.4</td><td class="hi">10,924.8</td><td class="hi">7,024.0</td></tr>
   </table></div>
@@ -263,12 +266,22 @@
   <div class="photo"><div class="chs"><span class="ch" style="left:18%">Layer-by-layer</span><span class="ch" style="left:35.8%">Vase mode</span><span class="ch" style="left:53%">Proposed<br><em>W</em> = 1</span><span class="ch" style="left:70%">Proposed<br><em>W</em> = 2</span><span class="ch" style="left:86.5%">Proposed<br><em>W</em> = 3</span></div><div class="body"><div class="rhs"> <span class="rh">Cylinder</span><span class="rh">Twist Vessel</span><span class="rh">Star Vessel</span></div><img src="img/prints_clean.jpg" alt="Printed vessels"></div></div><p class="figcap">Printed vessels: layer-by-layer, vase mode, and the proposed method with <em>W</em> = 1, 2, 3.</p>
 </section>
 
+<section id="limits">
+  <h2>Limitations</h2>
+  <ul>
+    <li>One printer and one material tested; other equipment is future work.</li>
+    <li>Transition-zone settings come from visual comparison; no strength or bed-adhesion tests.</li>
+    <li>Reordering finds a feasible order, not an optimal one; A* paths are not guaranteed shortest.</li>
+    <li>The input outer wall must support itself once interior infill and inner walls are removed.</li>
+  </ul>
+</section>
+
 <section id="conclusion">
   <h2>Conclusion</h2>
   <ul>
     <li>A G-code post-processor turns a slicer's layer-by-layer G-code into <strong>multi-wall helical toolpaths</strong> for standard three-axis printers. The user sets the wall count, and neither the slicer nor the printer firmware changes.</li>
-    <li>Helical printing now covers <strong>branching and merging</strong> models, through block reordering with collision checks, transition-zone infill, and A* travel planning.</li>
-    <li>On branching models, non-extrusion travel was <strong>83.1–94.4% shorter</strong> than layer-by-layer printing; models without branches needed none. All 72 test prints were completed, with height and wall-thickness errors within 0.3% and 2.5%.</li>
+    <li>Helical printing now covers <strong>branching and merging</strong> models, through block reordering with collision checks, transition-zone infill, and A* non-extrusion move planning.</li>
+    <li>On branching models, non-extrusion distance was <strong>83.1–94.4% shorter</strong> than layer-by-layer printing; models without branches needed none. All 72 test prints were completed, with height and wall-thickness errors within 0.3% and 2.5%.</li>
     <li>The tests used one printer (Bambu Lab P1S) and one material (PLA Basic).</li>
   </ul>
 </section>
