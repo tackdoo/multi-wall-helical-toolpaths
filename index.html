@@ -267,8 +267,8 @@
   </table></div>
 
   <div class="photo"><div class="chs"><span class="ch" style="left:18%">Layer-by-layer</span><span class="ch" style="left:35.8%">Vase mode</span><span class="ch" style="left:53%">Proposed<br><em>W</em> = 1</span><span class="ch" style="left:70%">Proposed<br><em>W</em> = 2</span><span class="ch" style="left:86.5%">Proposed<br><em>W</em> = 3</span></div><div class="body"><div class="rhs"> <span class="rh">Cylinder</span><span class="rh">Twist Vessel</span><span class="rh">Star Vessel</span></div><img src="img/prints_clean.jpg" alt="Printed vessels"></div></div><p class="figcap">Printed non-branching vessels: layer-by-layer, vase mode, and the proposed method with <em>W</em> = 1, 2, 3.</p><div class="photo" style="max-width:560px"><div class="chs"><span class="ch" style="left:14.6%">Layer-by-layer</span><span class="ch" style="left:39.6%">Proposed<br><em>W</em> = 1</span><span class="ch" style="left:62.8%">Proposed<br><em>W</em> = 2</span><span class="ch" style="left:86%">Proposed<br><em>W</em> = 3</span></div><div class="body"><div class="rhs"><span class="rh">Y</span><span class="rh">X</span><span class="rh">Square Lattice</span><span class="rh">Trefoil</span><span class="rh">Antler</span></div><img src="img/branch_prints.jpg" alt="Printed branching and merging models"></div></div><p class="figcap">Printed branching and merging models: layer-by-layer and the proposed method with <em>W</em> = 1, 2, 3.</p><div class="photo" style="max-width:700px"><div class="chs"><span class="ch" style="left:9.7%">Overview</span><span class="ch" style="left:30.6%">Layer-by-layer</span><span class="ch" style="left:50.5%">Proposed<br><em>W</em> = 1</span><span class="ch" style="left:70.4%">Proposed<br><em>W</em> = 2</span><span class="ch" style="left:90.3%">Proposed<br><em>W</em> = 3</span></div><div class="body"><div class="rhs"><span class="rh">Y</span><span class="rh">X</span><span class="rh">Square Lattice</span><span class="rh">Trefoil</span><span class="rh">Antler</span></div><img src="img/seam_zoom.jpg" alt="Close-up of the branch junctions"></div></div><p class="figcap">Close-up of each branch junction (red box in the overview): layer-by-layer and the proposed method with <em>W</em> = 1, 2, 3.</p>
-<h3 id="gviewer" style="margin-top:34px">G-code viewer: layer-by-layer vs. proposed (<em>W</em> = 1)</h3>
-<p class="note" style="margin-top:0">Both toolpaths are read from the actual G-code files used in the experiments. Drag to rotate, scroll to zoom. The two views share one camera and are synchronised by the amount of filament extruded so far.</p>
+<h3 id="gviewer" style="margin-top:34px">G-code viewer: layer-by-layer vs. proposed (<em>W</em> = 1) &mdash; candidate A: Canvas 2D</h3>
+<p class="note" style="margin-top:0">Both toolpaths are read from the actual G-code files used in the experiments and drawn move by move in G-code order. Drag to rotate, scroll to zoom. The two views share one camera and are synchronised by the amount of filament extruded so far.</p>
 <div class="gv" id="gv">
   <div class="gv-ctl">
     <label>Model <select id="gv-model"></select></label>
@@ -276,17 +276,19 @@
     <input id="gv-prog" type="range" min="0" max="1000" value="1000" aria-label="Print progress">
     <span id="gv-pct">100%</span>
     <label class="gv-chk"><input id="gv-trv" type="checkbox" checked> Show non-extrusion moves</label>
-    <label class="gv-chk"><input id="gv-hl" type="checkbox" checked> Highlight current layer</label>
     <span class="gv-views"><button type="button" data-v="iso">Iso</button><button type="button" data-v="top">Top</button><button type="button" data-v="side">Side</button></span>
   </div>
   <div class="gv-pair">
     <figure><div class="gv-t">Layer-by-layer (slicer)</div><canvas id="gv-a" aria-label="Layer-by-layer toolpath"></canvas><figcaption id="gv-sa"></figcaption></figure>
     <figure><div class="gv-t">Proposed, <em>W</em> = 1</div><canvas id="gv-b" aria-label="Proposed helical toolpath"></canvas><figcaption id="gv-sb"></figcaption></figure>
   </div>
-  <div class="gv-leg"><i class="e"></i> extrusion (colour = height) <i class="t"></i> non-extrusion move (drawn on top) <i class="h"></i> current layer</div>
+  <div class="gv-leg"><i class="e"></i> extrusion (colour = height) <i class="t"></i> non-extrusion move</div>
   <div class="note" id="gv-msg" style="text-align:center"></div>
   <p class="note">Statistics count print moves from the first layer to the last and exclude the printer's start and end G-code. Non-extrusion distance includes the bottom layers, which are printed layer by layer in the proposed G-code as well.</p>
 </div>
+<h3 style="margin-top:30px">G-code viewer &mdash; candidate B: WebGL (GPU)</h3>
+<p class="note" style="margin-top:0">Same data and same controls, rendered on the GPU. Pick one of A or B and the other will be removed.</p>
+<iframe src="viewer_webgl.html" title="WebGL G-code viewer" style="width:100%;height:720px;border:1px solid var(--line);border-radius:10px;background:#fff" loading="lazy"></iframe>
 <style>
 .gv { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin:8px 0 14px; }
 .gv-ctl { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; font-size:.88rem; margin-bottom:10px; }
@@ -312,7 +314,7 @@
 const MODELS=[['Y','Y model'],['X','X model'],['Antler','Antler'],['Trefoil','Trefoil'],['SquareLattice','Square Lattice'],['Cylinder','Cylinder'],['TwistedVessel','Twist Vessel'],['StarVessel','Star Vessel']];
 const sel=document.getElementById('gv-model');
 MODELS.forEach(m=>{const o=document.createElement('option');o.value=m[0];o.textContent=m[1];sel.appendChild(o);});
-const prog=document.getElementById('gv-prog'),pct=document.getElementById('gv-pct'),trv=document.getElementById('gv-trv'),hl=document.getElementById('gv-hl'),play=document.getElementById('gv-play');
+const prog=document.getElementById('gv-prog'),pct=document.getElementById('gv-pct'),trv=document.getElementById('gv-trv'),play=document.getElementById('gv-play');
 const cv=[document.getElementById('gv-a'),document.getElementById('gv-b')];
 const sc=[document.getElementById('gv-sa'),document.getElementById('gv-sb')];
 const KEYS=['lbl','ours'], NB=12, DEF={yaw:-0.6,pitch:0.55,zoom:1.15};
@@ -352,13 +354,18 @@ function draw(i){
   const Yp=j=>{const a=P[3*j]-cx,b=P[3*j+1]-cy,e=P[3*j+2]-cz; return w/2-((a*syw+b*cyw)*sp+e*cp)*s;};
   const frac=prog.value/1000, k=kOf(D,frac);
   g.lineCap='round'; g.lineJoin='round';
-  g.lineWidth=1.25*dpr;
-  for(let b=0;b<NB;b++){ g.beginPath(); g.strokeStyle=col(b); const B=D.bands[b];
-    for(let q=0;q<B.length;q++){ const j=B[q]; if(j>=k) break; g.moveTo(X(j),Yp(j)); g.lineTo(X(j+1),Yp(j+1)); } g.stroke(); }
-  if(hl.checked && k>0){ const zc=D.P[3*k+2]; g.beginPath(); g.strokeStyle='#16202b'; g.lineWidth=1.5*dpr;
-    for(let j=k-1;j>=0 && D.P[3*j+2]>=zc-0.45;j--){ if(D.fl[j]){ g.moveTo(X(j),Yp(j)); g.lineTo(X(j+1),Yp(j+1)); } } g.stroke(); }
-  if(trv.checked){ g.beginPath(); g.strokeStyle='rgba(224,40,30,.9)'; g.lineWidth=1.3*dpr;
-    for(const j of D.tr){ if(j>=k) break; g.moveTo(X(j),Yp(j)); g.lineTo(X(j+1),Yp(j+1)); } g.stroke(); }
+  // draw every move in G-code order, so later moves paint over earlier ones
+  const showT=trv.checked, F=D.fl; let cur=-2;
+  const bandOf=j=>Math.min(NB-1,Math.floor(P[3*j+5]/man[sel.value].lbl.bb[5]*NB));
+  g.beginPath();
+  for(let j=0;j<k;j++){
+    const st=F[j]?bandOf(j):-1;
+    if(st===-1 && !showT) continue;
+    if(st!==cur){ if(cur!==-2) g.stroke(); g.beginPath(); cur=st;
+      if(st===-1){ g.strokeStyle='rgba(224,40,30,.9)'; g.lineWidth=1.1*dpr; } else { g.strokeStyle=col(st); g.lineWidth=1.25*dpr; } }
+    g.moveTo(X(j),Yp(j)); g.lineTo(X(j+1),Yp(j+1));
+  }
+  if(cur!==-2) g.stroke();
   if(k>0){ g.beginPath(); g.fillStyle='#16202b'; g.arc(X(k),Yp(k),3.2*dpr,0,6.3); g.fill(); }
   const fm=v=>(v/1000).toFixed(2)+' m', ti=D.info;
   sc[i].innerHTML='Non-extrusion distance: <b>'+fm(D.cumT[k])+'</b> of '+fm(ti.trv)+'<br>Non-extrusion moves: <b>'+D.cnt[k].toLocaleString('en-US')+'</b> of '+ti.ntrv.toLocaleString('en-US')+' &middot; <em>z</em> = <b>'+D.P[3*k+2].toFixed(1)+'</b> mm';
@@ -369,7 +376,7 @@ async function setModel(){
   try{ await getMan(); const m=sel.value; data=await Promise.all(KEYS.map(k=>load(m,k))); msg.textContent=''; redraw(); }
   catch(err){ msg.textContent='Could not load G-code data: '+err.message; }
 }
-sel.addEventListener('change',setModel); prog.addEventListener('input',()=>{stop();redraw();}); trv.addEventListener('change',redraw); hl.addEventListener('change',redraw);
+sel.addEventListener('change',setModel); prog.addEventListener('input',()=>{stop();redraw();}); trv.addEventListener('change',redraw);
 function stop(){ if(timer){cancelAnimationFrame(timer);timer=null;} play.textContent='Play'; }
 play.addEventListener('click',()=>{
   if(!data[0]){ setModel().then(()=>play.click()); return; }
