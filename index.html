@@ -324,6 +324,7 @@ const prog=document.getElementById('gv-prog'),pct=document.getElementById('gv-pc
 const cv=[document.getElementById('gv-a'),document.getElementById('gv-b')];
 const sc=[document.getElementById('gv-sa'),document.getElementById('gv-sb')];
 const KEYS=['lbl','ours'], NB=12, DEF={yaw:-0.6,pitch:0.55,zoom:1.15};
+let interacting=false,idleT=null; function busy(){ interacting=true; clearTimeout(idleT); idleT=setTimeout(()=>{interacting=false;redraw();},220); }
 let man=null,view=Object.assign({},DEF),data=[null,null],cache={},timer=null,pending=false;
 async function load(m,key){ const k=m+'_'+key; if(cache[k]) return cache[k]; return cache[k]=build(await GVData.get(m,key)); }
 function build(canon){
@@ -350,7 +351,7 @@ function kOf(D,frac){ const L=frac*tMax(); let lo=0,hi=D.n; while(lo<hi){const m
 const fmT=sec=>{const m=Math.floor(sec/60),r=Math.floor(sec%60);return m+':'+(r<10?'0':'')+r;};
 function draw(i){
   const D=data[i], c=cv[i]; if(!D) return;
-  const dpr=window.devicePixelRatio||1, w=Math.max(200,Math.round(c.clientWidth*dpr));
+  const qs=interacting?0.5:1, dpr=(window.devicePixelRatio||1)*qs, w=Math.max(100,Math.round(c.clientWidth*(window.devicePixelRatio||1)*qs));
   if(c.width!==w){c.width=w;c.height=w;}
   const g=c.getContext('2d'); g.clearRect(0,0,w,w);
   const bb=D.info.bb, cx=(bb[0]+bb[3])/2,cy=(bb[1]+bb[4])/2,cz=(bb[2]+bb[5])/2;
@@ -359,22 +360,26 @@ function draw(i){
   const X=j=>{const a=P[3*j]-cx,b=P[3*j+1]-cy; return w/2+(a*cyw-b*syw)*s;};
   const Yp=j=>{const a=P[3*j]-cx,b=P[3*j+1]-cy,e=P[3*j+2]-cz; return w/2-((a*syw+b*cyw)*sp+e*cp)*s;};
   const frac=prog.value/1000, k=kOf(D,frac);
-  g.lineCap='round'; g.lineJoin='round';
+  g.lineCap='butt'; g.lineJoin='bevel';
   // draw every move in G-code order. Extrusion is drawn in short chunks, each with a dark casing under a coloured core,
   // so that neighbouring layers/rings show a dark boundary and read like separate tubes.
+  // Segments that lie completely outside the canvas are skipped, so zooming in does not make drawing slower.
   const showT=trv.checked, F=D.fl, zmaxv=data[0].info.bb[5];
   const bandOf=j=>Math.min(NB-1,Math.floor(P[3*j+5]/zmaxv*NB));
-  const CH=Math.max(1,Math.round(k/6000));
-  const wCore=Math.max(2.0*dpr,0.5*s), wCase=wCore+0.5*dpr;
+  const wCore=Math.min(Math.max(2.0*dpr,0.5*s),10*dpr), wCase=wCore+0.5*dpr, mg=wCase+2, fast=interacting, noCase=fast||view.zoom>2.5;
+  const seg=(e)=>{ const x0=X(e),y0=Yp(e),x1=X(e+1),y1=Yp(e+1);
+    if((x0<-mg&&x1<-mg)||(x0>w+mg&&x1>w+mg)||(y0<-mg&&y1<-mg)||(y0>w+mg&&y1>w+mg)) return;
+    if(fast&&Math.abs(x1-x0)+Math.abs(y1-y0)<1.2*dpr) return;
+    g.moveTo(x0,y0); g.lineTo(x1,y1); };
   let j=0;
   while(j<k){
     if(!F[j]){ if(!showT){j++;continue;}
-      g.beginPath(); g.strokeStyle='rgba(224,40,30,.9)'; g.lineWidth=1.1*dpr; let e=j; while(e<k&&!F[e]){g.moveTo(X(e),Yp(e));g.lineTo(X(e+1),Yp(e+1));e++;} g.stroke(); j=e; continue; }
+      g.beginPath(); g.strokeStyle='rgba(224,40,30,.9)'; g.lineWidth=1.1*dpr; let e=j; while(e<k&&!F[e]){seg(e);e++;} g.stroke(); j=e; continue; }
     const zl=Math.floor(P[3*j+5]/0.2+1e-6); let e=j;
     g.beginPath();
-    while(e<k&&F[e]&&(e-j)<400&&Math.floor(P[3*e+5]/0.2+1e-6)===zl){g.moveTo(X(e),Yp(e));g.lineTo(X(e+1),Yp(e+1));e++;}
-    if(e===j){ e=j+1; g.beginPath(); g.moveTo(X(j),Yp(j)); g.lineTo(X(j+1),Yp(j+1)); }
-    g.strokeStyle='#0b1118'; g.lineWidth=wCase; g.stroke();
+    while(e<k&&F[e]&&(e-j)<400&&Math.floor(P[3*e+5]/0.2+1e-6)===zl){seg(e);e++;}
+    if(e===j){ e=j+1; g.beginPath(); seg(j); }
+    if(!noCase){ g.strokeStyle="#0b1118"; g.lineWidth=wCase; g.stroke(); }
     g.strokeStyle=col(bandOf(j)); g.lineWidth=wCore; g.stroke();
     j=e;
   }
@@ -399,9 +404,9 @@ document.querySelectorAll('.gv-views button').forEach(b=>b.addEventListener('cli
 cv.forEach(c=>{
   let drag=null;
   c.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId);c.style.cursor='grabbing';});
-  c.addEventListener('pointermove',e=>{ if(!drag) return; view.yaw+=(e.clientX-drag[0])*0.01; view.pitch=Math.max(0,Math.min(1.5708,view.pitch+(e.clientY-drag[1])*0.01)); drag=[e.clientX,e.clientY]; redraw(); });
+  c.addEventListener('pointermove',e=>{ if(!drag) return; busy(); view.yaw+=(e.clientX-drag[0])*0.01; view.pitch=Math.max(0,Math.min(1.5708,view.pitch+(e.clientY-drag[1])*0.01)); drag=[e.clientX,e.clientY]; redraw(); });
   const up=()=>{drag=null;c.style.cursor='grab';}; c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up);
-  c.addEventListener('wheel',e=>{e.preventDefault(); view.zoom=Math.max(.5,Math.min(6,view.zoom*(e.deltaY<0?1.12:1/1.12))); redraw();},{passive:false});
+  c.addEventListener('wheel',e=>{e.preventDefault(); busy(); view.zoom=Math.max(.5,Math.min(6,view.zoom*(e.deltaY<0?1.12:1/1.12))); redraw();},{passive:false});
 });
 
 document.querySelectorAll('input[data-open]').forEach(inp=>inp.addEventListener('change',async()=>{
