@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Wall Helical Toolpaths for Three-Axis Material Extrusion — Thesis Page</title>
+<meta name="claude:search" content="A single-page project site for a master's thesis on a G-code post-processor that converts layer-by-layer 3D-printing G-code into continuous multi-wall helical toolpaths for ordinary three-axis printers. A blue-to-green banner and sticky section bar lead to a short method summary, results given mostly as tables, and a short reference list.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+  :root { --ink:#16202b; --muted:#5b6b7b; --line:#dfe6ec; --bg:#f6f8fa; --card:#fff; --blue:#0f62b8; --teal:#0b8a8a; --green:#12a150; --tint:#eaf3fb; --red:#d6453d; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:56px; }
+  body { margin:0; font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif; font-size:16px; line-height:1.65; color:var(--ink); background:var(--bg); }
+  a { color:var(--blue); }
+  .wrap { max-width:920px; margin:0 auto; }
+
+  .banner { background:linear-gradient(100deg,#0f62b8 0%,#0b8a8a 62%,#12a150 100%); color:#fff; padding:38px 20px 32px; }
+  .eyebrow { font-size:.78rem; letter-spacing:.14em; text-transform:uppercase; opacity:.85; margin:0 0 10px; }
+  .banner h1 { font-size:clamp(1.45rem,3.4vw,2.05rem); line-height:1.27; margin:0 0 10px; font-weight:750; letter-spacing:-.01em; }
+  .banner .ko { margin:0 0 12px; opacity:.92; }
+  .meta { font-size:.88rem; opacity:.92; margin:0; }
+
+  .bar { position:sticky; top:0; z-index:10; background:rgba(255,255,255,.96); border-bottom:1px solid var(--line); backdrop-filter:blur(6px); }
+  .bar .wrap { display:flex; overflow-x:auto; scrollbar-width:none; padding:0 8px; }
+  .bar .wrap::-webkit-scrollbar { display:none; }
+  .bar a { flex:0 0 auto; padding:13px 13px; font-size:.9rem; color:var(--muted); text-decoration:none; border-bottom:3px solid transparent; font-weight:500; }
+  .bar a:hover { color:var(--ink); }
+  .bar a.on { color:var(--blue); border-bottom-color:var(--blue); font-weight:650; }
+
+  main .wrap { padding:6px 20px 40px; }
+  section { padding:34px 0 8px; }
+  section + section { border-top:1px solid var(--line); }
+  h2 { font-size:1.4rem; margin:0 0 4px; letter-spacing:-.01em; }
+  h3 { font-size:.98rem; margin:26px 0 6px; }
+  p { margin:10px 0; }
+  .lede { font-size:1.05rem; color:#2d3b49; }
+  ul { padding-left:1.3em; margin:10px 0; } li { margin:5px 0; }
+  .note { font-size:.85rem; color:var(--muted); }
+  em { font-style:italic; } sub { font-size:.75em; }
+
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin:20px 0 6px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .stat b { display:block; font-size:1.55rem; line-height:1.15; color:var(--blue); letter-spacing:-.02em; }
+  .stat span { font-size:.84rem; color:var(--muted); }
+
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+  .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:14px 0; }
+  @media (max-width:760px) { .grid4 { grid-template-columns:1fr 1fr; } }
+  @media (max-width:560px) { .grid2, .grid4 { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .card h3 { margin:0 0 4px; font-size:.98rem; }
+  .card p { margin:4px 0; font-size:.92rem; }
+  .tag { display:inline-block; font-size:.72rem; font-weight:650; padding:1px 8px; border-radius:99px; background:var(--tint); color:var(--blue); margin-bottom:6px; }
+  .tag.bad { background:#fdecec; color:#b3261e; } .tag.ok { background:#e6f6ec; color:#0d7a3b; }
+  .step { position:relative; padding-top:42px; }
+  .step::before { content:attr(data-n); position:absolute; left:16px; top:12px; width:26px; height:26px; border-radius:50%; background:var(--blue); color:#fff; font-weight:700; font-size:.85rem; display:grid; place-items:center; }
+  .step:nth-child(2)::before { background:var(--teal); } .step:nth-child(3)::before { background:#0a9a78; } .step:nth-child(4)::before { background:var(--green); }
+  .step { padding-top:48px; }
+  .step h3 { margin-bottom:8px; }
+  .mfig { display:flex; gap:10px; justify-content:center; align-items:center; height:150px; margin:4px 0 8px; }
+  .mfig img, .mfig svg { max-height:150px; max-width:100%; width:auto; height:auto; object-fit:contain; }
+  .mfig svg { width:100%; height:150px; }
+  .mfig figure { margin:0; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .mfig figure img { max-height:120px; border:0; padding:0; background:transparent; }
+  .mfig figcaption { font-size:.78rem; margin-top:2px; text-align:center; }
+  .mfig > img { border:0; padding:0; background:transparent; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:16px 0 4px; font-size:.9rem; }
+  .flow span { background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 12px; }
+  .flow i { color:var(--muted); font-style:normal; }
+  .flow .hl { background:var(--tint); border-color:#bcd7ef; font-weight:650; color:var(--blue); }
+
+  .cap { font-size:.88rem; font-weight:650; margin:26px 0 6px; }
+  .tbl { overflow-x:auto; margin:6px 0 4px; }
+  table { border-collapse:collapse; width:100%; font-size:.86rem; background:#fff; border:1px solid var(--line); }
+  th, td { padding:7px 10px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  th { background:#eef3f8; font-weight:650; font-size:.8rem; }
+  th:first-child, td:first-child { text-align:left; position:sticky; left:0; background:inherit; }
+  td:first-child { background:#fff; font-weight:550; }
+  th.g, td.g { text-align:center; }
+  tr.grp td { background:#f4f7fa; font-size:.78rem; font-weight:650; color:var(--muted); text-align:left; letter-spacing:.04em; }
+  td.hi { font-weight:700; color:var(--blue); }
+
+  figure { margin:16px 0; text-align:center; }
+  figure img { max-width:100%; height:auto; border-radius:8px; background:#fff; border:1px solid var(--line); padding:6px; }
+  figcaption { font-size:.84rem; color:var(--muted); margin-top:6px; text-align:left; }
+
+  .res { display:grid; gap:10px; margin:14px 0; }
+  .res div { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 16px; display:flex; justify-content:space-between; gap:12px; align-items:baseline; flex-wrap:wrap; }
+  .pill { font-size:.76rem; padding:2px 10px; border-radius:99px; background:#f0f2f5; color:var(--muted); }
+  .refs { padding-left:1.6em; } .refs li { font-size:.88rem; margin:8px 0; }
+  footer { border-top:1px solid var(--line); background:#fff; color:var(--muted); font-size:.82rem; padding:18px 20px; text-align:center; }
+</style>
+</head>
+<body>
+
+<div class="banner"><div class="wrap">
+  <p class="eyebrow">M.S. Thesis · Pusan National University</p>
+  <h1>Design and Validation of Multi-Wall Helical Toolpaths for Three-Axis Material Extrusion</h1>
+  <p class="ko">3축 재료 압출을 위한 다중벽 나선형 경로의 설계와 검증</p>
+  <p class="meta">Taekgwan Nam · Department of Information Convergence Engineering · Advisor: Prof. Youngjin Park</p>
+</div></div>
+
+<nav class="bar"><div class="wrap" id="bar">
+  <a href="#abstract">Abstract</a><a href="#problem">Problem</a><a href="#method">Method</a><a href="#results">Results</a><a href="#roadmap">Limits &amp; roadmap</a><a href="#artifacts">Artifacts</a><a href="#references">References</a>
+</div></nav>
+
+<main><div class="wrap">
+
+<section id="abstract">
+  <h2>Abstract</h2>
+  <p class="lede">A post-processor that converts a slicer's layer-by-layer G-code into <strong>continuous, multi-wall helical toolpaths</strong> for standard three-axis printers, including models that branch and merge.</p>
+  <p>A helical path keeps the nozzle extruding while it climbs, so layer changes no longer leave seams or cost non-extrusion moves. Vase mode does this for a single wall only. Here the user picks the wall count, branching and merging shapes are supported, and neither the slicer nor the printer firmware changes.</p>
+  <div class="stats">
+    <div class="stat"><b>83.1–94.4%</b><span>less non-extrusion travel, branching models</span></div>
+    <div class="stat"><b>0.0 mm</b><span>travel, models without branches</span></div>
+    <div class="stat"><b>72 / 72</b><span>test prints completed</span></div>
+    <div class="stat"><b>≤ 0.3% · ≤ 2.5%</b><span>height · wall-thickness error</span></div>
+  </div>
+</section>
+
+<section id="problem">
+  <h2>Problem</h2>
+  <div class="grid2">
+    <div class="card"><span class="tag ok">Layer-by-layer</span><h3>Wall count adjustable</h3><p><span class="tag bad">Limit</span> Extrusion stops at every layer change: visible seams and many non-extrusion moves.</p></div>
+    <div class="card"><span class="tag ok">Vase mode</span><h3>One continuous helix</h3><p><span class="tag bad">Limit</span> Single wall only, and no models that split or join.</p></div>
+  </div>
+  <p><strong>Gap:</strong> no established way to print several walls continuously, with branching and merging models, on an ordinary 3-axis printer.</p>
+</section>
+
+<section id="method">
+  <h2>Method</h2>
+  <div class="flow"><span>Layer-wise G-code</span><i>→</i><span class="hl">Post-processor</span><i>→</i><span>Helical G-code</span><i>→</i><span>Same 3-axis printer</span></div>
+  <div class="grid2">
+    <div class="card step" data-n="1"><h3>Reorder blocks</h3>
+      <div class="mfig"><img src="img/blocks_s.png" alt="Blocks of a branching model"><img src="img/graph.png" alt="Dependency graph"></div>
+      <p>Build each branch up continuously, without hitting the toolhead.</p></div>
+    <div class="card step" data-n="2"><h3>Support transitions</h3>
+      <div class="mfig"><figure><img src="img/conc.png" alt="Concentric bottom layer"><figcaption>concentric</figcaption></figure><figure><img src="img/grid.png" alt="Lattice infill"><figcaption>15% lattice</figcaption></figure></div>
+      <p>Fill under branches and merges so the walls above are held.</p></div>
+    <div class="card step" data-n="3"><h3>One helical path</h3>
+      <div class="mfig">
+        <svg viewBox="0 0 250 150" role="img" aria-label="Walls C0 to C2 linked into one path while height rises">
+          <g fill="none" stroke="#0f62b8" stroke-width="2.2" stroke-linejoin="round">
+            <rect x="20" y="22" width="100" height="100" rx="2"/><rect x="36" y="38" width="68" height="68" rx="2" stroke="#0b8a8a"/>
+            <rect x="52" y="54" width="36" height="36" rx="2" stroke="#12a150"/>
+          </g>
+          <g font-size="10" fill="#5b6b7b"><text x="22" y="16">C₀</text><text x="38" y="33">C₁</text><text x="54" y="49">C₂</text></g>
+          <path d="M150 122 q40 -10 70 0 q-40 -16 -70 -22 q40 -10 70 0 q-40 -16 -70 -22 q40 -10 70 0 q-40 -16 -70 -22" fill="none" stroke="#0f62b8" stroke-width="2.4"/>
+          <path d="M232 30 v94" stroke="#5b6b7b" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <text x="190" y="22" font-size="10" fill="#5b6b7b">height ↑</text>
+        </svg>
+      </div>
+      <p>Link all walls of a block; height rises with distance.</p></div>
+    <div class="card step" data-n="4"><h3>Plan the travel</h3>
+      <div class="mfig"><img src="img/astar.png" alt="A* detour over a printed block"></div>
+      <p>A* finds a detour that avoids the printed parts.</p></div>
+  </div>
+</section>
+
+<section id="results">
+  <h2>Results</h2>
+  <p class="note">Eight models, wall count <em>W</em> = 1–3, three prints each; Bambu Lab P1S, PLA Basic. Table numbers refer to the thesis. Travel is computed from the G-code; estimated times and filament come from Bambu Studio.</p>
+
+  <div class="cap">Table 5. Test models</div>
+  <div class="tbl"><table>
+    <tr><th>Model</th><th>x (mm)</th><th>y (mm)</th><th>z (mm)</th><th style="text-align:left">Feature</th></tr>
+    <tr class="grp"><td colspan="5">No branching or merging</td></tr>
+    <tr><td>Cylinder</td><td>40.0</td><td>40.0</td><td>100.0</td><td style="text-align:left">Constant cross-section</td></tr>
+    <tr><td>Twist Vessel</td><td>56.0</td><td>56.0</td><td>100.0</td><td style="text-align:left">Cross-section rotates with height</td></tr>
+    <tr><td>Star Vessel</td><td>57.1</td><td>54.3</td><td>100.0</td><td style="text-align:left">Concave star section</td></tr>
+    <tr class="grp"><td colspan="5">Branching / merging</td></tr>
+    <tr><td>Y</td><td>84.6</td><td>54.8</td><td>101.6</td><td style="text-align:left">One region splits in two</td></tr>
+    <tr><td>X</td><td>91.1</td><td>54.9</td><td>101.6</td><td style="text-align:left">Two merge, then split again</td></tr>
+    <tr><td>Square Lattice</td><td>85.0</td><td>85.0</td><td>70.0</td><td style="text-align:left">Four merge, then split</td></tr>
+    <tr><td>Trefoil</td><td>85.4</td><td>95.1</td><td>80.0</td><td style="text-align:left">One region splits in three</td></tr>
+    <tr><td>Antler</td><td>82.3</td><td>31.6</td><td>100.0</td><td style="text-align:left">Two-stage branching</td></tr>
+  </table></div>
+  <figure><img src="img/models.png" alt="The eight test models" width="620"><figcaption>The eight test models.</figcaption></figure>
+
+  <div class="cap">Table 7. Non-extrusion travel (mm) and reduction versus layer-by-layer</div>
+  <div class="tbl"><table>
+    <tr><th rowspan="2">Model</th><th colspan="3" class="g">Layer-by-layer</th><th colspan="3" class="g">Proposed</th><th colspan="3" class="g">Reduction (%)</th></tr>
+    <tr><th>W=1</th><th>W=2</th><th>W=3</th><th>W=1</th><th>W=2</th><th>W=3</th><th>W=1</th><th>W=2</th><th>W=3</th></tr>
+    <tr><td>Cylinder</td><td>9,608.2</td><td>9,817.7</td><td>10,089.3</td><td>0.0</td><td>0.0</td><td>0.0</td><td class="hi">100.0</td><td class="hi">100.0</td><td class="hi">100.0</td></tr>
+    <tr><td>Twist Vessel</td><td>9,531.5</td><td>9,871.0</td><td>10,259.4</td><td>0.0</td><td>0.0</td><td>0.0</td><td class="hi">100.0</td><td class="hi">100.0</td><td class="hi">100.0</td></tr>
+    <tr><td>Star Vessel</td><td>9,620.3</td><td>10,033.4</td><td>10,417.3</td><td>0.0</td><td>0.0</td><td>0.0</td><td class="hi">100.0</td><td class="hi">100.0</td><td class="hi">100.0</td></tr>
+    <tr><td>Y</td><td>56,693.7</td><td>58,720.5</td><td>60,729.8</td><td>3,473.4</td><td>3,391.9</td><td>3,391.6</td><td class="hi">93.9</td><td class="hi">94.2</td><td class="hi">94.4</td></tr>
+    <tr><td>X</td><td>82,280.9</td><td>84,762.4</td><td>87,203.2</td><td>6,176.6</td><td>6,088.4</td><td>6,097.4</td><td class="hi">92.5</td><td class="hi">92.8</td><td class="hi">93.0</td></tr>
+    <tr><td>Square Lattice</td><td>90,788.2</td><td>93,832.0</td><td>96,468.5</td><td>13,157.4</td><td>13,071.0</td><td>13,092.0</td><td class="hi">85.5</td><td class="hi">86.1</td><td class="hi">86.4</td></tr>
+    <tr><td>Trefoil</td><td>64,815.7</td><td>66,759.7</td><td>68,703.2</td><td>10,924.8</td><td>10,978.4</td><td>10,934.8</td><td class="hi">83.1</td><td class="hi">83.6</td><td class="hi">84.1</td></tr>
+    <tr><td>Antler</td><td>54,773.3</td><td>56,433.0</td><td>58,133.1</td><td>7,024.0</td><td>7,022.3</td><td>7,075.4</td><td class="hi">87.2</td><td class="hi">87.6</td><td class="hi">87.8</td></tr>
+  </table></div>
+  <p class="note">Layer-by-layer uses 15% lattice infill throughout on branching models. Bottom section and end-of-print moves are excluded.</p>
+
+  <div class="cap">Table 8. Number of non-extrusion moves</div>
+  <div class="tbl"><table>
+    <tr><th rowspan="2">Model</th><th colspan="2" class="g">W=1</th><th colspan="2" class="g">W=2</th><th colspan="2" class="g">W=3</th></tr>
+    <tr><th>Layer</th><th>Proposed</th><th>Layer</th><th>Proposed</th><th>Layer</th><th>Proposed</th></tr>
+    <tr><td>Cylinder</td><td>496</td><td class="hi">0</td><td>993</td><td class="hi">0</td><td>1,490</td><td class="hi">0</td></tr>
+    <tr><td>Twist Vessel</td><td>527</td><td class="hi">0</td><td>1,026</td><td class="hi">0</td><td>1,525</td><td class="hi">0</td></tr>
+    <tr><td>Star Vessel</td><td>496</td><td class="hi">0</td><td>995</td><td class="hi">0</td><td>1,492</td><td class="hi">0</td></tr>
+    <tr><td>Y</td><td>1,684</td><td class="hi">308</td><td>2,419</td><td class="hi">309</td><td>3,150</td><td class="hi">309</td></tr>
+    <tr><td>X</td><td>2,054</td><td class="hi">545</td><td>2,825</td><td class="hi">546</td><td>3,700</td><td class="hi">546</td></tr>
+    <tr><td>Square Lattice</td><td>5,641</td><td class="hi">540</td><td>6,626</td><td class="hi">542</td><td>7,863</td><td class="hi">542</td></tr>
+    <tr><td>Trefoil</td><td>2,367</td><td class="hi">556</td><td>3,330</td><td class="hi">557</td><td>4,247</td><td class="hi">552</td></tr>
+    <tr><td>Antler</td><td>2,316</td><td class="hi">902</td><td>3,438</td><td class="hi">903</td><td>4,582</td><td class="hi">900</td></tr>
+  </table></div>
+
+  <div class="cap">Table 10. Where the reduction comes from (travel, mm, <em>W</em> = 1)</div>
+  <div class="tbl"><table>
+    <tr><th>Stage</th><th>Y</th><th>X</th><th>Square Lattice</th><th>Trefoil</th><th>Antler</th></tr>
+    <tr><td>Layer-by-layer, full lattice</td><td>56,693.7</td><td>82,280.9</td><td>90,788.2</td><td>64,815.7</td><td>54,773.3</td></tr>
+    <tr><td>+ Travel re-planned, infill regenerated</td><td>17,304.6</td><td>23,616.7</td><td>65,416.2</td><td>35,833.6</td><td>38,745.1</td></tr>
+    <tr><td>+ Infill only in transition zones</td><td>13,756.5</td><td>20,928.1</td><td>62,411.3</td><td>30,984.1</td><td>32,770.8</td></tr>
+    <tr><td>+ Reordering and helical conversion</td><td class="hi">3,473.4</td><td class="hi">6,176.6</td><td class="hi">13,157.4</td><td class="hi">10,924.8</td><td class="hi">7,024.0</td></tr>
+  </table></div>
+
+  <div class="cap">Tables 12–13. Print time (min): slicer estimate and measured</div>
+  <div class="tbl"><table>
+    <tr><th rowspan="2">Model</th><th colspan="3" class="g">Estimated, <em>W</em>=1</th><th rowspan="2">Shorter (%)</th><th colspan="3" class="g">Measured, proposed</th></tr>
+    <tr><th>Vase</th><th>Layer</th><th>Proposed</th><th>W=1</th><th>W=2</th><th>W=3</th></tr>
+    <tr><td>Cylinder</td><td>37</td><td>38</td><td>36</td><td>5</td><td>34.7 ± 0.6</td><td>59.7 ± 0.6</td><td>85.0 ± 0.0</td></tr>
+    <tr><td>Twist Vessel</td><td>38</td><td>40</td><td>38</td><td>5</td><td>35.0 ± 0.0</td><td>64.0 ± 0.0</td><td>89.7 ± 0.6</td></tr>
+    <tr><td>Star Vessel</td><td>52</td><td>54</td><td>52</td><td>4</td><td>50.0 ± 0.0</td><td>87.7 ± 0.6</td><td>127.3 ± 0.6</td></tr>
+    <tr><td>Y</td><td>–</td><td>176</td><td>59</td><td class="hi">66</td><td>57.7 ± 0.6</td><td>101.3 ± 0.6</td><td>143.7 ± 0.6</td></tr>
+    <tr><td>X</td><td>–</td><td>254</td><td>84</td><td class="hi">67</td><td>82.0 ± 0.0</td><td>136.7 ± 0.6</td><td>191.0 ± 0.0</td></tr>
+    <tr><td>Square Lattice</td><td>–</td><td>95</td><td>42</td><td class="hi">56</td><td>41.3 ± 0.6</td><td>66.3 ± 0.6</td><td>91.0 ± 0.0</td></tr>
+    <tr><td>Trefoil</td><td>–</td><td>111</td><td>44</td><td class="hi">60</td><td>43.3 ± 1.2</td><td>71.0 ± 0.0</td><td>96.3 ± 1.2</td></tr>
+    <tr><td>Antler</td><td>–</td><td>64</td><td>31</td><td class="hi">52</td><td>31.0 ± 0.0</td><td>51.0 ± 0.0</td><td>69.0 ± 0.0</td></tr>
+  </table></div>
+  <p class="note">Measured values are mean ± sample standard deviation of three prints.</p>
+
+  <div class="cap">Table 6. Dimensional error of printed parts (%)</div>
+  <div class="tbl"><table>
+    <tr><th rowspan="2">Model</th><th rowspan="2">Design height (mm)</th><th colspan="3" class="g">Height error</th><th colspan="3" class="g">Wall-thickness error</th></tr>
+    <tr><th>W=1</th><th>W=2</th><th>W=3</th><th>W=1</th><th>W=2</th><th>W=3</th></tr>
+    <tr><td>Cylinder</td><td>100.00</td><td>−0.08</td><td>−0.04</td><td>−0.05</td><td>+0.83</td><td>0.00</td><td>+0.28</td></tr>
+    <tr><td>Twist Vessel</td><td>100.00</td><td>−0.11</td><td>−0.08</td><td>−0.04</td><td>+1.67</td><td>+0.83</td><td>+0.56</td></tr>
+    <tr><td>Star Vessel</td><td>100.00</td><td>−0.18</td><td>−0.18</td><td>−0.17</td><td>0.00</td><td>−0.42</td><td>+0.28</td></tr>
+    <tr><td>Y</td><td>101.60</td><td>−0.01</td><td>−0.01</td><td>0.00</td><td>0.00</td><td>+1.25</td><td>+0.83</td></tr>
+    <tr><td>X</td><td>101.60</td><td>−0.01</td><td>−0.02</td><td>+0.01</td><td>+0.83</td><td>+0.83</td><td>−0.56</td></tr>
+    <tr><td>Square Lattice</td><td>70.00</td><td>−0.02</td><td>−0.02</td><td>0.00</td><td>+1.67</td><td>−0.42</td><td>+0.56</td></tr>
+    <tr><td>Trefoil</td><td>80.00</td><td>−0.27</td><td>−0.27</td><td>−0.25</td><td>0.00</td><td>+1.67</td><td>+0.28</td></tr>
+    <tr><td>Antler</td><td>100.00</td><td>−0.21</td><td>−0.20</td><td>−0.18</td><td>+1.67</td><td>+2.50</td><td>+1.11</td></tr>
+  </table></div>
+
+  <figure><img src="img/prints.jpg" alt="Printed vessels" width="400"><figcaption>Printed vessels. Columns, left to right: layer-by-layer, vase mode, proposed with <em>W</em> = 1, 2, 3.</figcaption></figure>
+</section>
+
+<section id="roadmap">
+  <h2>Limits &amp; roadmap</h2>
+  <ul>
+    <li>One printer and one material tested; other equipment is future work.</li>
+    <li>Transition-zone settings come from visual comparison; no strength or bed-adhesion tests.</li>
+    <li>Reordering finds a feasible order, not an optimal one; A* paths are not guaranteed shortest.</li>
+    <li>The input outer wall must support itself once interior infill and inner walls are removed.</li>
+  </ul>
+</section>
+
+<section id="artifacts">
+  <h2>Artifacts</h2>
+  <div class="res">
+    <div><b>Thesis (PDF)</b><span class="pill">to be added</span></div>
+    <div><b>Journal paper</b><span class="pill">link to be added</span></div>
+    <div><b>Source code: post-processor</b><span class="pill">repository link to be added</span></div>
+    <div><b>Demo video</b><span class="pill">to be added</span></div>
+    <div><b>Testing data: G-code of the eight models, measurement tables</b><span class="pill">to be added</span></div>
+    <div><b>Related site</b><a href="https://pnu-gngp.github.io/">PNU Graphics &amp; Geometric Processing Lab</a></div>
+  </div>
+  <p class="note">Related publication: T. Nam, Z. Yegizbayev, and Y. Park, "G-code-level multi-wall helical toolpath generation for three-axis material extrusion," <em>Journal of Computational Design and Engineering</em>, 2026.</p>
+</section>
+
+<section id="references">
+  <h2>References</h2>
+  <ol class="refs">
+    <li>I. Gibson, D. Rosen, B. Stucker, and M. Khorasani, <em>Additive Manufacturing Technologies</em>, 3rd ed. Cham, Switzerland: Springer, 2021.</li>
+    <li>H. Zhao <em>et al.</em>, "Connected Fermat spirals for layered fabrication," <em>ACM Trans. Graph.</em>, vol. 35, no. 4, Art. no. 100, 2016.</li>
+    <li>P. Gupta <em>et al.</em>, "Continuous toolpath planning in a graphical framework for sparse infill additive manufacturing," <em>Comput.-Aided Des.</em>, vol. 127, Art. no. 102880, 2020.</li>
+    <li>J. Etienne <em>et al.</em>, "CurviSlicer: Slightly curved slicing for 3-axis printers," <em>ACM Trans. Graph.</em>, vol. 38, no. 4, Art. no. 81, 2019.</li>
+    <li>I. E. Yigit and I. Lazoglu, "Helical slicing method for material extrusion-based robotic additive manufacturing," <em>Prog. Addit. Manuf.</em>, vol. 4, no. 3, pp. 225–232, 2019.</li>
+    <li>E. Gunpinar and A. Armanfar, "Helical5AM: Five-axis parametrized helical additive manufacturing," <em>J. Mater. Process. Technol.</em>, vol. 304, Art. no. 117565, 2022.</li>
+    <li>S. Lensgraf and R. R. Mettu, "Beyond layers: A 3D-aware toolpath algorithm for fused filament fabrication," in <em>Proc. IEEE Int. Conf. Robot. Autom. (ICRA)</em>, 2016, pp. 3625–3631.</li>
+    <li>Q. Wan <em>et al.</em>, "Global continuous path planning for 3D concrete printing multi-branched structure," <em>Addit. Manuf.</em>, vol. 71, Art. no. 103581, 2023.</li>
+    <li>J. Gould, C. Friedman-Gerlicz, and L. Buechley, "TRAvel Slicer: Continuous extrusion toolpaths for 3D printing," in <em>Proc. 37th Annu. ACM Symp. User Interface Softw. Technol.</em>, 2024, Art. no. 122.</li>
+    <li>P. E. Hart, N. J. Nilsson, and B. Raphael, "A formal basis for the heuristic determination of minimum cost paths," <em>IEEE Trans. Syst. Sci. Cybern.</em>, vol. 4, no. 2, pp. 100–107, 1968.</li>
+    <li>S. Gottschalk, M. C. Lin, and D. Manocha, "OBBTree: A hierarchical structure for rapid interference detection," in <em>Proc. 23rd Annu. Conf. Comput. Graph. Interact. Techn. (SIGGRAPH)</em>, 1996, pp. 171–180.</li>
+    <li>The CGAL Project, "CGAL User and Reference Manual: 2D Straight Skeleton and Polygon Offsetting," Accessed: Sep. 10, 2025. [Online]. Available: <a href="https://doc.cgal.org/latest/Straight_skeleton_2/index.html">doc.cgal.org</a></li>
+    <li>Bambu Lab, "Spiral vase mode," Bambu Lab Wiki, Accessed: Sep. 1, 2025. [Online]. Available: <a href="https://wiki.bambulab.com/en/software/bambu-studio/spiral-vase">wiki.bambulab.com</a></li>
+  </ol>
+  <p class="note">A selection from the thesis; numbering follows this page.</p>
+</section>
+
+</div></main>
+<footer>Master's thesis page · Pusan National University · private draft</footer>
+
+<script>
+/* section highlight in the top bar */
+(function () {
+  var links = [].slice.call(document.querySelectorAll('#bar a'));
+  var secs = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  function spy() {
+    var y = window.scrollY + 90, cur = 0;
+    secs.forEach(function (s, i) { if (s && s.offsetTop <= y) cur = i; });
+    links.forEach(function (a, i) { a.classList.toggle('on', i === cur); });
+  }
+  window.addEventListener('scroll', spy, { passive: true }); spy();
+})();
+</script>
+</body>
+</html>
