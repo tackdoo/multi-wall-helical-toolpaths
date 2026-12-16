@@ -268,13 +268,13 @@
 
   <div class="photo"><div class="chs"><span class="ch" style="left:18%">Layer-by-layer</span><span class="ch" style="left:35.8%">Vase mode</span><span class="ch" style="left:53%">Proposed<br><em>W</em> = 1</span><span class="ch" style="left:70%">Proposed<br><em>W</em> = 2</span><span class="ch" style="left:86.5%">Proposed<br><em>W</em> = 3</span></div><div class="body"><div class="rhs"> <span class="rh">Cylinder</span><span class="rh">Twist Vessel</span><span class="rh">Star Vessel</span></div><img src="img/prints_clean.jpg" alt="Printed vessels"></div></div><p class="figcap">Printed non-branching vessels: layer-by-layer, vase mode, and the proposed method with <em>W</em> = 1, 2, 3.</p><div class="photo" style="max-width:560px"><div class="chs"><span class="ch" style="left:14.6%">Layer-by-layer</span><span class="ch" style="left:39.6%">Proposed<br><em>W</em> = 1</span><span class="ch" style="left:62.8%">Proposed<br><em>W</em> = 2</span><span class="ch" style="left:86%">Proposed<br><em>W</em> = 3</span></div><div class="body"><div class="rhs"><span class="rh">Y</span><span class="rh">X</span><span class="rh">Square Lattice</span><span class="rh">Trefoil</span><span class="rh">Antler</span></div><img src="img/branch_prints.jpg" alt="Printed branching and merging models"></div></div><p class="figcap">Printed branching and merging models: layer-by-layer and the proposed method with <em>W</em> = 1, 2, 3.</p><div class="photo" style="max-width:700px"><div class="chs"><span class="ch" style="left:9.7%">Overview</span><span class="ch" style="left:30.6%">Layer-by-layer</span><span class="ch" style="left:50.5%">Proposed<br><em>W</em> = 1</span><span class="ch" style="left:70.4%">Proposed<br><em>W</em> = 2</span><span class="ch" style="left:90.3%">Proposed<br><em>W</em> = 3</span></div><div class="body"><div class="rhs"><span class="rh">Y</span><span class="rh">X</span><span class="rh">Square Lattice</span><span class="rh">Trefoil</span><span class="rh">Antler</span></div><img src="img/seam_zoom.jpg" alt="Close-up of the branch junctions"></div></div><p class="figcap">Close-up of each branch junction (red box in the overview): layer-by-layer and the proposed method with <em>W</em> = 1, 2, 3.</p>
 <h3 id="gviewer" style="margin-top:34px">G-code viewer: layer-by-layer vs. proposed (<em>W</em> = 1)</h3>
-<p class="note" style="margin-top:0">Both toolpaths are read from the actual G-code files used in the experiments and drawn move by move in G-code order. Drag to rotate, scroll to zoom. The two views share one camera and are synchronised by the amount of filament extruded so far.</p>
+<p class="note" style="margin-top:0">Both toolpaths are read from the actual G-code files used in the experiments and drawn move by move in G-code order. Drag to rotate, scroll to zoom. The two views share one camera and are played on a common clock: both toolheads move at the same constant speed (100 mm/s assumed), so the time shown is path length divided by speed and the proposed toolpath finishes earlier because its path is shorter.</p>
 <div class="gv" id="gv">
   <div class="gv-ctl">
     <label>Model <select id="gv-model"></select></label>
     <button id="gv-play" type="button">Play</button>
     <input id="gv-prog" type="range" min="0" max="1000" value="1000" aria-label="Print progress">
-    <span id="gv-pct">100%</span>
+    <span id="gv-pct">0:00</span>
     <label class="gv-chk"><input id="gv-trv" type="checkbox" checked> Show non-extrusion moves</label>
     <span class="gv-views"><button type="button" data-v="iso">Iso</button><button type="button" data-v="top">Top</button><button type="button" data-v="side">Side</button></span>
   </div>
@@ -284,14 +284,14 @@
   </div>
   <div class="gv-leg"><i class="e"></i> extrusion (colour = height) <i class="t"></i> non-extrusion move</div>
   <div class="note" id="gv-msg" style="text-align:center"></div>
-  <p class="note">Statistics count print moves from the first layer to the last and exclude the printer's start and end G-code. Non-extrusion distance includes the bottom layers, which are printed layer by layer in the proposed G-code as well.</p>
+  <p class="note">The time shown is only a path-length estimate that ignores acceleration, extrusion rate and layer cooling; measured and slicer-estimated print times are in the tables above. Statistics count print moves from the first layer to the last and exclude the printer's start and end G-code. Non-extrusion distance includes the bottom layers, which are printed layer by layer in the proposed G-code as well.</p>
 </div>
 <style>
 .gv { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin:8px 0 14px; }
 .gv-ctl { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; font-size:.88rem; margin-bottom:10px; }
 .gv-ctl select, .gv-ctl button { font:inherit; font-size:.86rem; padding:3px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); cursor:pointer; }
 .gv-ctl input[type=range] { flex:1 1 200px; min-width:140px; accent-color:var(--ink); }
-.gv-pct { min-width:3em; }
+#gv-pct { min-width:3em; font-variant-numeric:tabular-nums; }
 .gv-chk { display:flex; gap:5px; align-items:center; cursor:pointer; }
 .gv-pair { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .gv-pair figure { margin:0; }
@@ -334,10 +334,13 @@ function build(canon){
     else { t+=L; if(!prevT) q++; prevT=true; tr.push(i); }
     cum[i+1]=c; cumT[i+1]=t; cnt[i+1]=q;
   }
-  return {info,n,P,cum,cumT,cnt,bands,tr,fl,total:c};
+  return {info,n,P,cum,cumT,cnt,bands,tr,fl,total:c,totalA:c+t};
 }
 const col=b=>{const t=b/(NB-1);return 'rgb('+Math.round(31-11*t)+','+Math.round(95+54*t)+','+Math.round(168-25*t)+')';};
-function kOf(D,frac){ const L=frac*D.total; let lo=0,hi=D.n; while(lo<hi){const m=(lo+hi+1)>>1; if(D.cum[m]<=L) lo=m; else hi=m-1;} return lo; }
+const SPEED=100; // mm/s, the same constant speed for both toolheads (illustrative)
+const tMax=()=>Math.max(...data.filter(Boolean).map(q=>q.totalA));
+function kOf(D,frac){ const L=frac*tMax(); let lo=0,hi=D.n; while(lo<hi){const m=(lo+hi+1)>>1; if(D.cum[m]+D.cumT[m]<=L) lo=m; else hi=m-1;} return lo; }
+const fmT=sec=>{const m=Math.floor(sec/60),r=Math.floor(sec%60);return m+':'+(r<10?'0':'')+r;};
 function draw(i){
   const D=data[i], c=cv[i]; if(!D) return;
   const dpr=window.devicePixelRatio||1, w=Math.max(200,Math.round(c.clientWidth*dpr));
@@ -370,9 +373,9 @@ function draw(i){
   }
   if(k>0){ g.beginPath(); g.fillStyle='#16202b'; g.arc(X(k),Yp(k),3.2*dpr,0,6.3); g.fill(); }
   const fm=v=>(v/1000).toFixed(2)+' m', ti=D.info;
-  sc[i].innerHTML='Non-extrusion distance: <b>'+fm(D.cumT[k])+'</b> of '+fm(ti.trv)+'<br>Non-extrusion moves: <b>'+D.cnt[k].toLocaleString('en-US')+'</b> of '+ti.ntrv.toLocaleString('en-US')+' &middot; <em>z</em> = <b>'+D.P[3*k+2].toFixed(1)+'</b> mm';
+  sc[i].innerHTML='Non-extrusion distance: <b>'+fm(D.cumT[k])+'</b> of '+fm(ti.trv)+'<br>Non-extrusion moves: <b>'+D.cnt[k].toLocaleString('en-US')+'</b> of '+ti.ntrv.toLocaleString('en-US')+' &middot; <em>z</em> = <b>'+D.P[3*k+2].toFixed(1)+'</b> mm'+(k>=D.n?' &middot; <b>finished</b>':'');
 }
-function redraw(){ if(pending) return; pending=true; requestAnimationFrame(()=>{pending=false; draw(0); draw(1); pct.textContent=Math.round(prog.value/10)+'%';}); }
+function redraw(){ if(pending) return; pending=true; requestAnimationFrame(()=>{pending=false; draw(0); draw(1); pct.textContent=data[0]?fmT(prog.value/1000*tMax()/SPEED):'0:00';}); }
 async function setModel(){
   const msg=document.getElementById('gv-msg'); msg.textContent='Loading toolpaths…';
   try{ const m=sel.value; data=await Promise.all(KEYS.map(k=>load(m,k))); msg.textContent=''; redraw(); }
