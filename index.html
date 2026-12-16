@@ -316,7 +316,7 @@ let man=null,view=Object.assign({},DEF),data=[null,null],cache={},timer=null,pen
 async function getMan(){ if(!man) man=await (await fetch('gv/manifest.json')).json(); return man; }
 async function load(m,key){
   const k=m+'_'+key; if(cache[k]) return cache[k];
-  const info=man[m][key], buf=await (await fetch('gv/'+k+'.bin')).arrayBuffer();
+  const info=man[m][key]; const b64=await (await fetch('gv/'+k+'.txt')).text(), raw=atob(b64), u8=new Uint8Array(raw.length); for(let q=0;q<raw.length;q++) u8[q]=raw.charCodeAt(q); const buf=u8.buffer;
   const n=info.n, d=new Int16Array(buf,0,3*n), fl=new Uint8Array(buf,6*n,n);
   const P=new Float32Array(3*(n+1)), cum=new Float32Array(n+1), cumT=new Float32Array(n+1), cnt=new Uint32Array(n+1);
   const bands=[]; for(let b=0;b<NB;b++) bands.push([]); const tr=[];
