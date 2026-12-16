@@ -279,8 +279,8 @@
     <span class="gv-views"><button type="button" data-v="iso">Iso</button><button type="button" data-v="top">Top</button><button type="button" data-v="side">Side</button></span>
   </div>
   <div class="gv-pair">
-    <figure><div class="gv-t">Layer-by-layer (slicer)</div><canvas id="gv-a" aria-label="Layer-by-layer toolpath"></canvas><figcaption id="gv-sa"></figcaption></figure>
-    <figure><div class="gv-t">Proposed, <em>W</em> = 1</div><canvas id="gv-b" aria-label="Proposed helical toolpath"></canvas><figcaption id="gv-sb"></figcaption></figure>
+    <figure><div class="gv-t">Layer-by-layer (slicer) <label class="gv-open">Open G-code<input type="file" accept=".gcode,.gc,.txt" data-open="0" hidden></label></div><canvas id="gv-a" aria-label="Layer-by-layer toolpath"></canvas><figcaption id="gv-sa"></figcaption></figure>
+    <figure><div class="gv-t">Proposed, <em>W</em> = 1 <label class="gv-open">Open G-code<input type="file" accept=".gcode,.gc,.txt" data-open="1" hidden></label></div><canvas id="gv-b" aria-label="Proposed helical toolpath"></canvas><figcaption id="gv-sb"></figcaption></figure>
   </div>
   <div class="gv-leg"><i class="e"></i> extrusion (colour = height) <i class="t"></i> non-extrusion move</div>
   <div class="note" id="gv-msg" style="text-align:center"></div>
@@ -302,6 +302,7 @@
 .gv-pair canvas { width:100%; aspect-ratio:1/1; background:#fbfcfd; border:1px solid var(--line); border-radius:8px; touch-action:none; cursor:grab; display:block; }
 .gv-pair figcaption { text-align:center; font-size:.82rem; color:var(--muted); margin-top:4px; line-height:1.45; }
 .gv-pair figcaption b { color:var(--ink); }
+.gv-open { font-weight:400; font-size:.75rem; color:var(--muted); border:1px solid var(--line); border-radius:5px; padding:1px 7px; margin-left:6px; cursor:pointer; background:#fff; }
 .gv-leg { text-align:center; font-size:.8rem; color:var(--muted); margin-top:6px; }
 .gv-leg i { display:inline-block; width:22px; height:3px; vertical-align:middle; margin:0 4px 0 12px; }
 .gv-leg i.e { background:linear-gradient(90deg,#1f5fa8,#14958f); } .gv-leg i.h { background:#16202b; }
@@ -309,6 +310,7 @@
 .gv-leg i.t { background:#d6453d; height:2px; }
 @media (max-width:620px) { .gv-pair { grid-template-columns:1fr; } }
 </style>
+<script src="gv/loader.js"></script>
 <script>
 (function(){
 const MODELS=[['Y','Y model'],['X','X model'],['Antler','Antler'],['Trefoil','Trefoil'],['SquareLattice','Square Lattice'],['Cylinder','Cylinder'],['TwistedVessel','Twist Vessel'],['StarVessel','Star Vessel']];
@@ -319,13 +321,10 @@ const cv=[document.getElementById('gv-a'),document.getElementById('gv-b')];
 const sc=[document.getElementById('gv-sa'),document.getElementById('gv-sb')];
 const KEYS=['lbl','ours'], NB=12, DEF={yaw:-0.6,pitch:0.55,zoom:1.15};
 let man=null,view=Object.assign({},DEF),data=[null,null],cache={},timer=null,pending=false;
-function loadJS(name){ return new Promise((res,rej)=>{ window.GV=window.GV||{}; if(name==='manifest'?window.GV.manifest:window.GV[name]) return res(); const e=document.createElement('script'); e.src='gv/'+name+'.js'; e.onload=res; e.onerror=()=>rej(new Error('failed to load '+name)); document.head.appendChild(e); }); }
-async function getMan(){ if(!man){ await loadJS('manifest'); man=window.GV.manifest; } return man; }
-async function load(m,key){
-  const k=m+'_'+key; if(cache[k]) return cache[k];
-  await loadJS(k);
-  const info=man[m][key]; const raw=atob(window.GV[k]), u8=new Uint8Array(raw.length); for(let q=0;q<raw.length;q++) u8[q]=raw.charCodeAt(q); const buf=u8.buffer;
-  const n=info.n, d=new Int16Array(buf,0,3*n), fl=new Uint8Array(buf,6*n,n);
+async function load(m,key){ const k=m+'_'+key; if(cache[k]) return cache[k]; return cache[k]=build(await GVData.get(m,key)); }
+function build(canon){
+  const info=canon.info, d=canon.d, fl=canon.fl, n=info.n;
+
   const P=new Float32Array(3*(n+1)), cum=new Float32Array(n+1), cumT=new Float32Array(n+1), cnt=new Uint32Array(n+1);
   const bands=[]; for(let b=0;b<NB;b++) bands.push([]); const tr=[];
   let x=info.o[0],y=info.o[1],z=info.o[2],c=0,t=0,q=0,prevT=false;
@@ -338,7 +337,7 @@ async function load(m,key){
     else { t+=L; if(!prevT) q++; prevT=true; tr.push(i); }
     cum[i+1]=c; cumT[i+1]=t; cnt[i+1]=q;
   }
-  return cache[k]={info,n,P,cum,cumT,cnt,bands,tr,fl,total:c};
+  return {info,n,P,cum,cumT,cnt,bands,tr,fl,total:c};
 }
 const col=b=>{const t=b/(NB-1);return 'rgb('+Math.round(31-11*t)+','+Math.round(95+54*t)+','+Math.round(168-25*t)+')';};
 function kOf(D,frac){ const L=frac*D.total; let lo=0,hi=D.n; while(lo<hi){const m=(lo+hi+1)>>1; if(D.cum[m]<=L) lo=m; else hi=m-1;} return lo; }
@@ -347,7 +346,7 @@ function draw(i){
   const dpr=window.devicePixelRatio||1, w=Math.max(200,Math.round(c.clientWidth*dpr));
   if(c.width!==w){c.width=w;c.height=w;}
   const g=c.getContext('2d'); g.clearRect(0,0,w,w);
-  const bb=man[sel.value].lbl.bb, cx=(bb[0]+bb[3])/2,cy=(bb[1]+bb[4])/2,cz=(bb[2]+bb[5])/2;
+  const bb=data[0].info.bb, cx=(bb[0]+bb[3])/2,cy=(bb[1]+bb[4])/2,cz=(bb[2]+bb[5])/2;
   const r=Math.max(bb[3]-bb[0],bb[4]-bb[1],bb[5]-bb[2]), s=w/r*0.62*view.zoom;
   const cyw=Math.cos(view.yaw),syw=Math.sin(view.yaw),cp=Math.cos(view.pitch),sp=Math.sin(view.pitch), P=D.P;
   const X=j=>{const a=P[3*j]-cx,b=P[3*j+1]-cy; return w/2+(a*cyw-b*syw)*s;};
@@ -356,7 +355,7 @@ function draw(i){
   g.lineCap='round'; g.lineJoin='round';
   // draw every move in G-code order, so later moves paint over earlier ones
   const showT=trv.checked, F=D.fl; let cur=-2;
-  const bandOf=j=>Math.min(NB-1,Math.floor(P[3*j+5]/man[sel.value].lbl.bb[5]*NB));
+  const bandOf=j=>Math.min(NB-1,Math.floor(P[3*j+5]/data[0].info.bb[5]*NB));
   g.beginPath();
   for(let j=0;j<k;j++){
     const st=F[j]?bandOf(j):-1;
@@ -373,7 +372,7 @@ function draw(i){
 function redraw(){ if(pending) return; pending=true; requestAnimationFrame(()=>{pending=false; draw(0); draw(1); pct.textContent=Math.round(prog.value/10)+'%';}); }
 async function setModel(){
   const msg=document.getElementById('gv-msg'); msg.textContent='Loading toolpaths…';
-  try{ await getMan(); const m=sel.value; data=await Promise.all(KEYS.map(k=>load(m,k))); msg.textContent=''; redraw(); }
+  try{ const m=sel.value; data=await Promise.all(KEYS.map(k=>load(m,k))); msg.textContent=''; redraw(); }
   catch(err){ msg.textContent='Could not load G-code data: '+err.message; }
 }
 sel.addEventListener('change',setModel); prog.addEventListener('input',()=>{stop();redraw();}); trv.addEventListener('change',redraw);
@@ -392,6 +391,12 @@ cv.forEach(c=>{
   const up=()=>{drag=null;c.style.cursor='grab';}; c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up);
   c.addEventListener('wheel',e=>{e.preventDefault(); view.zoom=Math.max(.5,Math.min(6,view.zoom*(e.deltaY<0?1.12:1/1.12))); redraw();},{passive:false});
 });
+
+document.querySelectorAll('input[data-open]').forEach(inp=>inp.addEventListener('change',async()=>{
+  const f=inp.files[0]; if(!f) return; const i=+inp.dataset.open, msg=document.getElementById('gv-msg');
+  try{ msg.textContent='Reading '+f.name+'…'; data[i]=build(GVData.fromText(await f.text())); msg.textContent='Loaded '+f.name+' on the '+(i?'right':'left')+'.'; redraw(); }
+  catch(e){ msg.textContent='Could not read '+f.name+': '+e.message; } inp.value='';
+}));
 window.addEventListener('resize',redraw);
 const box=document.getElementById('gv'); let started=false;
 const go=()=>{ if(started) return; started=true; setModel(); };
