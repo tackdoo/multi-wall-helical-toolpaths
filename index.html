@@ -355,7 +355,7 @@ function draw(i){
   const showT=trv.checked, F=D.fl, zmaxv=data[0].info.bb[5];
   const bandOf=j=>Math.min(NB-1,Math.floor(P[3*j+5]/zmaxv*NB));
   const CH=Math.max(1,Math.round(k/6000));
-  const wCore=Math.max(2.2*dpr,0.5*s), wCase=wCore+1.0*dpr;
+  const wCore=Math.max(2.0*dpr,0.5*s), wCase=wCore+0.5*dpr;
   let j=0;
   while(j<k){
     if(!F[j]){ if(!showT){j++;continue;}
