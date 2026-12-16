@@ -44,7 +44,7 @@
   }
   const cache={};
   window.GVData={
-    paths:(m,key)=>key==='lbl'?'data/results/Input/'+m+'_LayerByLayer.gcode':'data/results/Ours/'+m+'_Ours_W1.gcode',
+    paths:(m,key)=>key==='lbl'?'data/results/Bambu%20Result/'+m+'_Bambu_GlobalInfill_W1.gcode':'data/results/Ours/'+m+'_Ours_W1.gcode',
     parse, fromText:parse,
     async get(m,key){
       const k=m+'_'+key; if(cache[k]) return cache[k];
