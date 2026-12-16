@@ -142,7 +142,7 @@
 <section id="abstract">
   <h2>Abstract</h2>
   <p class="lede">A G-code-level framework that converts a slicer's layer-by-layer G-code into <strong>continuous, multi-wall helical toolpaths</strong> for standard three-axis FDM (fused deposition modeling) printers, including models with branches.</p>
-  <p>A helical toolpath keeps the nozzle extruding while <em>z</em> rises continuously, which removes layer-change seams and the non-extrusion moves between layers. Vase mode does this only for a single wall. The proposed method lets the user choose the wall count, supports models with branches, and requires no change to the slicer or the printer firmware.</p>
+  <p>A helical toolpath keeps the nozzle extruding while <em>z</em> rises continuously, which removes seams and the non-extrusion moves between layers. Vase mode does this only for a single wall. The proposed method lets the user choose the wall count, supports models with branches, and requires no change to the slicer or the printer firmware.</p>
   <div class="stats">
     <div class="stat"><b>83.1–94.4%</b><span>less non-extrusion distance on branching models</span></div>
     <div class="stat"><b>0.0 mm</b><span>non-extrusion distance on non-branching models</span></div>
@@ -157,7 +157,7 @@
   <h2>Objectives</h2>
   <p>Layer-by-layer printing stops extruding at every layer change, which leaves seams and many non-extrusion moves. Vase mode prints one continuous helical toolpath, but only a single wall and only shapes that do not branch or merge. This work aims to:</p>
   <div class="grid2">
-    <div class="card"><h3>1. Print continuously</h3><p>Print the walls of a model as one helical toolpath, without layer-change seams or the non-extrusion moves between layers.</p></div>
+    <div class="card"><h3>1. Print continuously</h3><p>Print the walls of a model as one helical toolpath, without seams or the non-extrusion moves between layers.</p></div>
     <div class="card"><h3>2. Choose the wall count</h3><p>Let the user set the wall count <em>W</em>, instead of the single wall of vase mode.</p></div>
     <div class="card"><h3>3. Support branching and merging</h3><p>Handle shapes that branch and merge, which vase mode cannot print.</p></div>
     <div class="card"><h3>4. Keep the equipment unchanged</h3><p>Work as a G-code-level framework for a standard three-axis FDM printer, with no change to the slicer or the printer firmware.</p></div>
