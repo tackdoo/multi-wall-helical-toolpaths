@@ -36,7 +36,6 @@
   .lede { font-size:1.05rem; color:#2d3b49; }
   ul { padding-left:1.3em; margin:10px 0; } li { margin:5px 0; }
   .note { font-size:.85rem; color:var(--muted); }
-  #results p.note { font-size:1rem; color:#2d3b49; }
   em { font-style:italic; } sub { font-size:.75em; }
 
   .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin:20px 0 6px; }
@@ -125,6 +124,13 @@
   .refs { padding-left:1.6em; } .refs li { font-size:.88rem; margin:8px 0; }
   footer { border-top:1px solid var(--line); background:#fff; color:var(--muted); font-size:.82rem; padding:18px 20px; text-align:center; }
 .mfig .wfig { flex:0 0 56%; height:200px; max-height:200px; }
+  /* type scale: body 1rem dark; figure captions .84rem muted; table captions / panel titles .88rem bold */
+  section p, section li, .mstep p, .card p, .note { font-size:1rem; color:#2d3b49; }
+  .lede { font-size:1.05rem; }
+  .refs li { font-size:.88rem; }
+  .figcap, figcaption, .mfig figcaption, .gv-pair figcaption, .gv-leg { font-size:.84rem; color:var(--muted); }
+  .cap, .gv-t { font-size:.88rem; font-weight:650; color:var(--ink); }
+  #results p.note { font-size:1rem; color:#2d3b49; }
 </style>
 </head>
 <body>
@@ -298,10 +304,10 @@
 .gv-pair figure { margin:0; }
 .gv-t { text-align:center; font-weight:650; font-size:.88rem; margin-bottom:4px; }
 .gv-pair canvas { width:100%; aspect-ratio:1/1; background:#fbfcfd; border:1px solid var(--line); border-radius:8px; touch-action:none; cursor:grab; display:block; }
-.gv-pair figcaption { text-align:center; font-size:.82rem; color:var(--muted); margin-top:4px; line-height:1.45; }
+.gv-pair figcaption { text-align:center; font-size:.84rem; color:var(--muted); margin-top:4px; line-height:1.45; }
 .gv-pair figcaption b { color:var(--ink); }
 .gv-open { font-weight:400; font-size:.75rem; color:var(--muted); border:1px solid var(--line); border-radius:5px; padding:1px 7px; margin-left:6px; cursor:pointer; background:#fff; }
-.gv-leg { text-align:center; font-size:.8rem; color:var(--muted); margin-top:6px; }
+.gv-leg { text-align:center; font-size:.84rem; color:var(--muted); margin-top:6px; }
 .gv-leg i { display:inline-block; width:22px; height:3px; vertical-align:middle; margin:0 4px 0 12px; }
 .gv-leg i.e { background:#1f6fb5; } .gv-leg i.h { background:#16202b; }
 .gv-views { display:inline-flex; gap:4px; }
