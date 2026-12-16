@@ -121,7 +121,8 @@
   .res { display:grid; gap:10px; margin:14px 0; }
   .res div { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 16px; display:flex; justify-content:space-between; gap:12px; align-items:baseline; flex-wrap:wrap; }
   .pill { font-size:.76rem; padding:2px 10px; border-radius:99px; background:#f0f2f5; color:var(--muted); }
-  .refs { padding-left:1.6em; } .refs li { font-size:.88rem; margin:8px 0; }
+  .refs { list-style:none; counter-reset:ref; padding-left:0; } .refs li { font-size:.88rem; margin:8px 0; counter-increment:ref; padding-left:2.6em; position:relative; }
+  .refs li::before { content:"[" counter(ref) "]"; position:absolute; left:0; width:2.3em; text-align:right; color:var(--muted); }
   footer { border-top:1px solid var(--line); background:#fff; color:var(--muted); font-size:.82rem; padding:18px 20px; text-align:center; }
 .mfig .wfig { flex:0 0 56%; height:200px; max-height:200px; }
   /* type scale: body 1rem dark; figure captions .84rem muted; table captions / panel titles .88rem bold */
@@ -447,7 +448,6 @@ if('IntersectionObserver' in window){ new IntersectionObserver((e,o)=>{ if(e[0].
     <li>The CGAL Project, "CGAL User and Reference Manual: 2D Straight Skeleton and Polygon Offsetting," Accessed: Sep. 10, 2025. [Online]. Available: <a href="https://doc.cgal.org/latest/Straight_skeleton_2/index.html">doc.cgal.org</a></li>
     <li>Bambu Lab, "Spiral vase mode," Bambu Lab Wiki, Accessed: Sep. 1, 2025. [Online]. Available: <a href="https://wiki.bambulab.com/en/software/bambu-studio/spiral-vase">wiki.bambulab.com</a></li>
   </ol>
-  <p class="note">A selection from the thesis; numbering follows this page.</p>
 </section>
 
 </div></main>
