@@ -136,7 +136,6 @@
 <body>
 
 <div class="banner"><div class="wrap">
-  <p class="eyebrow">M.S. Thesis · Pusan National University</p>
   <h1>Design and Validation of Multi-Wall Helical Toolpaths for Three-Axis Material Extrusion</h1>
   <p class="meta">Taekgwan Nam · Department of Information Convergence Engineering · Advisor: Prof. Youngjin Park</p>
 </div></div>
@@ -275,7 +274,7 @@
 
   <div class="photo"><div class="chs"><span class="ch" style="left:18%">Layer-by-layer</span><span class="ch" style="left:35.8%">Vase mode</span><span class="ch" style="left:53%">Proposed<br><em>W</em> = 1</span><span class="ch" style="left:70%">Proposed<br><em>W</em> = 2</span><span class="ch" style="left:86.5%">Proposed<br><em>W</em> = 3</span></div><div class="body"><div class="rhs"> <span class="rh">Cylinder</span><span class="rh">Twist Vessel</span><span class="rh">Star Vessel</span></div><img src="img/prints_clean.jpg" alt="Printed vessels"></div></div><p class="figcap">Printed non-branching vessels: layer-by-layer, vase mode, and the proposed method with <em>W</em> = 1, 2, 3.</p><div class="photo" style="max-width:560px"><div class="chs"><span class="ch" style="left:14.6%">Layer-by-layer</span><span class="ch" style="left:39.6%">Proposed<br><em>W</em> = 1</span><span class="ch" style="left:62.8%">Proposed<br><em>W</em> = 2</span><span class="ch" style="left:86%">Proposed<br><em>W</em> = 3</span></div><div class="body"><div class="rhs"><span class="rh">Y</span><span class="rh">X</span><span class="rh">Square Lattice</span><span class="rh">Trefoil</span><span class="rh">Antler</span></div><img src="img/branch_prints.jpg" alt="Printed branching and merging models"></div></div><p class="figcap">Printed branching and merging models: layer-by-layer and the proposed method with <em>W</em> = 1, 2, 3.</p><div class="photo" style="max-width:700px"><div class="chs"><span class="ch" style="left:9.7%">Overview</span><span class="ch" style="left:30.6%">Layer-by-layer</span><span class="ch" style="left:50.5%">Proposed<br><em>W</em> = 1</span><span class="ch" style="left:70.4%">Proposed<br><em>W</em> = 2</span><span class="ch" style="left:90.3%">Proposed<br><em>W</em> = 3</span></div><div class="body"><div class="rhs"><span class="rh">Y</span><span class="rh">X</span><span class="rh">Square Lattice</span><span class="rh">Trefoil</span><span class="rh">Antler</span></div><img src="img/seam_zoom.jpg" alt="Close-up of the branch junctions"></div></div><p class="figcap">Close-up of each branch junction (red box in the overview): layer-by-layer and the proposed method with <em>W</em> = 1, 2, 3.</p>
 <h3 id="gviewer" style="margin-top:34px">G-code viewer: layer-by-layer vs. proposed (<em>W</em> = 1)</h3>
-<p class="note" style="margin-top:0">Both toolpaths are read from the actual G-code files used in the experiments and drawn move by move in G-code order. Drag to rotate, scroll to zoom. The two views share one camera and are played on a common clock: both toolheads move at the same constant speed (100 mm/s assumed), so the time shown is path length divided by speed and the proposed toolpath finishes earlier because its path is shorter.</p>
+<p class="note" style="margin-top:0">Both toolpaths are read from the actual G-code files used in the experiments and drawn move by move in G-code order. Drag to rotate, scroll to zoom. The two views are drawn on the GPU (WebGL), share one camera, and are played on a common clock: both toolheads move at the same constant speed (100 mm/s assumed), so the time shown is path length divided by speed and the proposed toolpath finishes earlier because its path is shorter.</p>
 <div class="gv" id="gv">
   <div class="gv-ctl">
     <label>Model <select id="gv-model"></select></label>
@@ -321,74 +320,65 @@ const MODELS=[['Y','Y model'],['X','X model'],['Antler','Antler'],['Trefoil','Tr
 const sel=document.getElementById('gv-model');
 MODELS.forEach(m=>{const o=document.createElement('option');o.value=m[0];o.textContent=m[1];sel.appendChild(o);});
 const prog=document.getElementById('gv-prog'),pct=document.getElementById('gv-pct'),trv=document.getElementById('gv-trv'),play=document.getElementById('gv-play');
-const cv=[document.getElementById('gv-a'),document.getElementById('gv-b')];
-const sc=[document.getElementById('gv-sa'),document.getElementById('gv-sb')];
-const KEYS=['lbl','ours'], NB=12, DEF={yaw:-0.6,pitch:0.55,zoom:1.15};
-let interacting=false,idleT=null; function busy(){ interacting=true; clearTimeout(idleT); idleT=setTimeout(()=>{interacting=false;redraw();},220); }
-let man=null,view=Object.assign({},DEF),data=[null,null],cache={},timer=null,pending=false;
+const cv=[document.getElementById('gv-a'),document.getElementById('gv-b')], msg=document.getElementById('gv-msg');
+const KEYS=['lbl','ours'], DEF={yaw:-0.6,pitch:0.55,zoom:1.15}, SPEED=100; // mm/s, same constant speed for both toolheads (illustrative)
+let view=Object.assign({},DEF),data=[null,null],cache={},timer=null,pending=false;
+// GPU renderer (WebGL2): every move is one instanced quad; moves are painted in G-code order with the depth test off.
+const VS=`#version 300 es
+in vec3 p0; in vec3 p1; in float kind;
+uniform vec3 uC; uniform float uS; uniform vec2 uRot; uniform vec2 uPit; uniform float uRes; uniform float uW; uniform float uWT;
+out float vSide; out float vK; out float vHalf;
+vec2 proj(vec3 p){ vec3 d=p-uC; float x1=d.x*uRot.x-d.y*uRot.y, y1=d.x*uRot.y+d.y*uRot.x; return vec2(x1, y1*uPit.y+d.z*uPit.x)*uS*2.0; }
+void main(){
+  vec2 a=proj(p0)*uRes*0.5, b=proj(p1)*uRes*0.5; vec2 d=b-a; float L=length(d); vec2 dir=L>1e-4?d/L:vec2(1.0,0.0); vec2 n=vec2(-dir.y,dir.x);
+  float w=(kind>0.5?uW:uWT)*0.5; int id=gl_VertexID; bool isB=(id==1||id==4||id==5); float sd=(id==0||id==1||id==4)?-1.0:1.0;
+  vec2 pos=(isB?b:a)+n*sd*w+dir*(isB?w:-w);
+  gl_Position=vec4(pos/(uRes*0.5),0.0,1.0); vSide=sd; vK=kind; vHalf=w;
+}`;
+const FS=`#version 300 es
+precision mediump float; in float vSide; in float vK; in float vHalf; uniform float uPx; out vec4 o;
+void main(){
+  if(vK<0.5){ o=vec4(0.88,0.16,0.12,0.92); return; }
+  float a=abs(vSide); float shade=0.70+0.30*sqrt(max(0.0,1.0-a*a)); float edge=1.0-smoothstep(0.0,0.5*uPx,(1.0-a)*vHalf-0.35*uPx); // thin dark outline, about 0.7 px wide at any zoom
+  o=vec4(mix(vec3(0.12,0.44,0.71)*shade, vec3(0.04,0.07,0.10), edge*0.9*clamp(vHalf/uPx-0.4,0.55,1.0)),1.0); // outline weaker on very thin lines
+}`;
+function mkSh(gl,t,s){const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));return sh;}
+let ctx=null;
+try{ ctx=cv.map(c=>{const gl=c.getContext('webgl2',{antialias:true,premultipliedAlpha:false}); if(!gl) throw new Error('WebGL2 is not available in this browser');
+  const pr=gl.createProgram();gl.attachShader(pr,mkSh(gl,gl.VERTEX_SHADER,VS));gl.attachShader(pr,mkSh(gl,gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+  const U={}; ['uC','uS','uRot','uPit','uRes','uW','uWT','uPx'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+  return {gl,pr,U}; }); }catch(err){ msg.textContent='The viewer needs WebGL2: '+err.message; }
 async function load(m,key){ const k=m+'_'+key; if(cache[k]) return cache[k]; return cache[k]=build(await GVData.get(m,key)); }
 function build(canon){
   const info=canon.info, d=canon.d, fl=canon.fl, n=info.n;
-
-  const P=new Float32Array(3*(n+1)), cum=new Float32Array(n+1), cumT=new Float32Array(n+1), cnt=new Uint32Array(n+1);
-  const bands=[]; for(let b=0;b<NB;b++) bands.push([]); const tr=[];
-  let x=info.o[0],y=info.o[1],z=info.o[2],c=0,t=0,q=0,prevT=false;
-  P[0]=x/100;P[1]=y/100;P[2]=z/100; const zmax=info.bb[5]||1;
-  for(let i=0;i<n;i++){
-    const dx=d[3*i],dy=d[3*i+1],dz=d[3*i+2]; x+=dx;y+=dy;z+=dz;
-    P[3*i+3]=x/100;P[3*i+4]=y/100;P[3*i+5]=z/100;
-    const L=Math.hypot(dx,dy,dz)/100;
-    if(fl[i]){ c+=L; prevT=false; bands[Math.min(NB-1,Math.floor(z/100/zmax*NB))].push(i); }
-    else { t+=L; if(!prevT) q++; prevT=true; tr.push(i); }
-    cum[i+1]=c; cumT[i+1]=t; cnt[i+1]=q;
-  }
-  return {info,n,P,cum,cumT,cnt,bands,tr,fl,total:c,totalA:c+t};
+  const inst=new Float32Array(n*8), cum=new Float32Array(n+1);   // cum = cumulative path length (extrusion + non-extrusion), mm
+  let x=info.o[0],y=info.o[1],z=info.o[2],c=0;
+  for(let i=0;i<n;i++){ const o=i*8; inst[o]=x/100;inst[o+1]=y/100;inst[o+2]=z/100;
+    const dx=d[3*i],dy=d[3*i+1],dz=d[3*i+2]; x+=dx;y+=dy;z+=dz; inst[o+3]=x/100;inst[o+4]=y/100;inst[o+5]=z/100; inst[o+6]=fl[i];
+    c+=Math.hypot(dx,dy,dz)/100; cum[i+1]=c; }
+  return {info,n,inst,cum,total:c,buf:[null,null],vao:[null,null]};
 }
-const col=b=>'#1f6fb5';
-const SPEED=100; // mm/s, the same constant speed for both toolheads (illustrative)
-const tMax=()=>Math.max(...data.filter(Boolean).map(q=>q.totalA));
-function kOf(D,frac){ const L=frac*tMax(); let lo=0,hi=D.n; while(lo<hi){const m=(lo+hi+1)>>1; if(D.cum[m]+D.cumT[m]<=L) lo=m; else hi=m-1;} return lo; }
+const tMax=()=>Math.max(...data.filter(Boolean).map(q=>q.total));
+function kOf(D,frac){ const L=frac*tMax(); let lo=0,hi=D.n; while(lo<hi){const m=(lo+hi+1)>>1; if(D.cum[m]<=L) lo=m; else hi=m-1;} return lo; }
 const fmT=sec=>{const m=Math.floor(sec/60),r=Math.floor(sec%60);return m+':'+(r<10?'0':'')+r;};
+function upload(i,D){ const {gl,pr}=ctx[i]; const vao=gl.createVertexArray(); gl.bindVertexArray(vao); const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,D.inst,gl.STATIC_DRAW);
+  const A=(nm,sz,off)=>{const l=gl.getAttribLocation(pr,nm);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,sz,gl.FLOAT,false,32,off);gl.vertexAttribDivisor(l,1);};
+  A('p0',3,0);A('p1',3,12);A('kind',1,24); D.buf[i]=b; D.vao[i]=vao; }
 function draw(i){
-  const D=data[i], c=cv[i]; if(!D) return;
-  const qs=interacting?0.5:1, dpr=(window.devicePixelRatio||1)*qs, w=Math.max(100,Math.round(c.clientWidth*(window.devicePixelRatio||1)*qs));
-  if(c.width!==w){c.width=w;c.height=w;}
-  const g=c.getContext('2d'); g.clearRect(0,0,w,w);
-  const bb=D.info.bb, cx=(bb[0]+bb[3])/2,cy=(bb[1]+bb[4])/2,cz=(bb[2]+bb[5])/2;
-  const r=Math.max(...data.filter(Boolean).map(q=>{const b=q.info.bb;return Math.max(b[3]-b[0],b[4]-b[1],b[5]-b[2]);})), s=w/r*0.62*view.zoom;
-  const cyw=Math.cos(view.yaw),syw=Math.sin(view.yaw),cp=Math.cos(view.pitch),sp=Math.sin(view.pitch), P=D.P;
-  const X=j=>{const a=P[3*j]-cx,b=P[3*j+1]-cy; return w/2+(a*cyw-b*syw)*s;};
-  const Yp=j=>{const a=P[3*j]-cx,b=P[3*j+1]-cy,e=P[3*j+2]-cz; return w/2-((a*syw+b*cyw)*sp+e*cp)*s;};
-  const frac=prog.value/1000, k=kOf(D,frac);
-  g.lineCap='butt'; g.lineJoin='bevel';
-  // draw every move in G-code order. Extrusion is drawn in short chunks, each with a dark casing under a coloured core,
-  // so that neighbouring layers/rings show a dark boundary and read like separate tubes.
-  // Segments that lie completely outside the canvas are skipped, so zooming in does not make drawing slower.
-  const showT=trv.checked, F=D.fl, zmaxv=data[0].info.bb[5];
-  const bandOf=j=>Math.min(NB-1,Math.floor(P[3*j+5]/zmaxv*NB));
-  const wCore=Math.min(Math.max(2.0*dpr,0.5*s),10*dpr), wCase=wCore+0.5*dpr, mg=wCase+2, fast=interacting, noCase=fast||view.zoom>2.5;
-  const seg=(e)=>{ const x0=X(e),y0=Yp(e),x1=X(e+1),y1=Yp(e+1);
-    if((x0<-mg&&x1<-mg)||(x0>w+mg&&x1>w+mg)||(y0<-mg&&y1<-mg)||(y0>w+mg&&y1>w+mg)) return;
-    if(fast&&Math.abs(x1-x0)+Math.abs(y1-y0)<1.2*dpr) return;
-    g.moveTo(x0,y0); g.lineTo(x1,y1); };
-  let j=0;
-  while(j<k){
-    if(!F[j]){ if(!showT){j++;continue;}
-      g.beginPath(); g.strokeStyle='rgba(224,40,30,.9)'; g.lineWidth=1.1*dpr; let e=j; while(e<k&&!F[e]){seg(e);e++;} g.stroke(); j=e; continue; }
-    const zl=Math.floor(P[3*j+5]/0.2+1e-6); let e=j;
-    g.beginPath();
-    while(e<k&&F[e]&&(e-j)<400&&Math.floor(P[3*e+5]/0.2+1e-6)===zl){seg(e);e++;}
-    if(e===j){ e=j+1; g.beginPath(); seg(j); }
-    if(!noCase){ g.strokeStyle="#0b1118"; g.lineWidth=wCase; g.stroke(); }
-    g.strokeStyle=col(bandOf(j)); g.lineWidth=wCore; g.stroke();
-    j=e;
-  }
-  if(k>0){ g.beginPath(); g.fillStyle='#16202b'; g.arc(X(k),Yp(k),3.2*dpr,0,6.3); g.fill(); }
-  const fm=v=>(v/1000).toFixed(2)+' m', ti=D.info;
+  const D=data[i]; if(!D||!ctx) return; const {gl,pr,U}=ctx[i], c=cv[i], dpr=window.devicePixelRatio||1, w=Math.max(200,Math.round(c.clientWidth*dpr));
+  if(c.width!==w){c.width=w;c.height=w;} gl.viewport(0,0,w,w); gl.clearColor(0.984,0.988,0.992,1); gl.clear(gl.COLOR_BUFFER_BIT);
+  const bb=D.info.bb, r=Math.max(...data.filter(Boolean).map(q=>{const b=q.info.bb;return Math.max(b[3]-b[0],b[4]-b[1],b[5]-b[2]);})), s=1/r*0.62*view.zoom;
+  gl.useProgram(pr); if(!D.vao[i]) upload(i,D); gl.bindVertexArray(D.vao[i]);
+  gl.uniform3f(U.uC,(bb[0]+bb[3])/2,(bb[1]+bb[4])/2,(bb[2]+bb[5])/2); gl.uniform1f(U.uS,s);
+  gl.uniform2f(U.uRot,Math.cos(view.yaw),Math.sin(view.yaw)); gl.uniform2f(U.uPit,Math.cos(view.pitch),Math.sin(view.pitch));
+  gl.uniform1f(U.uPx,dpr); gl.uniform1f(U.uRes,w); gl.uniform1f(U.uW,Math.max(2.0*dpr,0.5*s*w)); gl.uniform1f(U.uWT,trv.checked?1.2*dpr:0);
+  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  const k=kOf(D,prog.value/1000); if(k>0) gl.drawArraysInstanced(gl.TRIANGLES,0,6,k);
 }
 function redraw(){ if(pending) return; pending=true; requestAnimationFrame(()=>{pending=false; draw(0); draw(1); pct.textContent=data[0]?fmT(prog.value/1000*tMax()/SPEED):'0:00';}); }
 async function setModel(){
-  const msg=document.getElementById('gv-msg'); msg.textContent='Loading toolpaths…';
+  msg.textContent='Loading toolpaths…';
   try{ const m=sel.value; data=await Promise.all(KEYS.map(k=>load(m,k))); msg.textContent=''; redraw(); }
   catch(err){ msg.textContent='Could not load G-code data: '+err.message; }
 }
@@ -404,16 +394,10 @@ document.querySelectorAll('.gv-views button').forEach(b=>b.addEventListener('cli
 cv.forEach(c=>{
   let drag=null;
   c.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId);c.style.cursor='grabbing';});
-  c.addEventListener('pointermove',e=>{ if(!drag) return; busy(); view.yaw+=(e.clientX-drag[0])*0.01; view.pitch=Math.max(0,Math.min(1.5708,view.pitch+(e.clientY-drag[1])*0.01)); drag=[e.clientX,e.clientY]; redraw(); });
+  c.addEventListener('pointermove',e=>{ if(!drag) return; view.yaw+=(e.clientX-drag[0])*0.01; view.pitch=Math.max(0,Math.min(1.5708,view.pitch+(e.clientY-drag[1])*0.01)); drag=[e.clientX,e.clientY]; redraw(); });
   const up=()=>{drag=null;c.style.cursor='grab';}; c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up);
-  c.addEventListener('wheel',e=>{e.preventDefault(); busy(); view.zoom=Math.max(.5,Math.min(6,view.zoom*(e.deltaY<0?1.12:1/1.12))); redraw();},{passive:false});
+  c.addEventListener('wheel',e=>{e.preventDefault(); view.zoom=Math.max(.5,Math.min(6,view.zoom*(e.deltaY<0?1.12:1/1.12))); redraw();},{passive:false});
 });
-
-document.querySelectorAll('input[data-open]').forEach(inp=>inp.addEventListener('change',async()=>{
-  const f=inp.files[0]; if(!f) return; const i=+inp.dataset.open, msg=document.getElementById('gv-msg');
-  try{ msg.textContent='Reading '+f.name+'…'; data[i]=build(GVData.fromText(await f.text())); msg.textContent='Loaded '+f.name+' on the '+(i?'right':'left')+'.'; redraw(); }
-  catch(e){ msg.textContent='Could not read '+f.name+': '+e.message; } inp.value='';
-}));
 window.addEventListener('resize',redraw);
 const box=document.getElementById('gv'); let started=false;
 const go=()=>{ if(started) return; started=true; setModel(); };
