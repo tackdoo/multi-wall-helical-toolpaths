@@ -45,17 +45,22 @@ let man=null,view={...DEF},data=[null,null],cache={},timer=null,pending=false;
 const VS=`#version 300 es
 in vec3 p0; in vec3 p1; in float kind; in float h;
 uniform vec3 uC; uniform float uS; uniform vec2 uRot; uniform vec2 uPit; uniform float uRes; uniform float uW; uniform float uWT;
-out vec4 vCol;
+out vec4 vCol; out float vSide; out float vK;
 vec2 proj(vec3 p){ vec3 d=p-uC; float x1=d.x*uRot.x-d.y*uRot.y, y1=d.x*uRot.y+d.y*uRot.x; return vec2(x1, y1*uPit.y+d.z*uPit.x)*uS*2.0; }
 void main(){
   vec2 a=proj(p0)*uRes*0.5, b=proj(p1)*uRes*0.5; vec2 d=b-a; float L=length(d); vec2 dir=L>1e-4?d/L:vec2(1,0); vec2 n=vec2(-dir.y,dir.x);
   float w=(kind>0.5?uW:uWT)*0.5; int id=gl_VertexID; bool isB=(id==1||id==4||id==5); float sd=(id==0||id==1||id==4)?-1.0:1.0;
   vec2 pos=(isB?b:a)+n*sd*w+dir*(isB?w:-w);
-  gl_Position=vec4(pos/(uRes*0.5),0.0,1.0);
+  gl_Position=vec4(pos/(uRes*0.5),0.0,1.0); vSide=sd; vK=kind;
   vCol = kind>0.5 ? vec4(mix(vec3(0.12,0.37,0.66),vec3(0.08,0.58,0.56),h),1.0) : vec4(0.88,0.16,0.12,0.92);
 }`;
 const FS=`#version 300 es
-precision mediump float; in vec4 vCol; out vec4 o; void main(){ o=vCol; }`;
+precision mediump float; in vec4 vCol; in float vSide; in float vK; out vec4 o;
+void main(){
+  if(vK<0.5){ o=vCol; return; }
+  float a=abs(vSide); float shade=0.62+0.38*sqrt(max(0.0,1.0-a*a)); float edge=smoothstep(0.80,0.97,a);
+  o=vec4(mix(vCol.rgb*shade, vec3(0.03), edge*0.75),1.0);
+}`;
 function mk(gl,t,s){const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));return sh;}
 const ctx=cvs.map(c=>{const gl=c.getContext('webgl2',{antialias:true,premultipliedAlpha:false}); if(!gl) throw new Error('WebGL2 not available');
   const pr=gl.createProgram();gl.attachShader(pr,mk(gl,gl.VERTEX_SHADER,VS));gl.attachShader(pr,mk(gl,gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
@@ -83,7 +88,7 @@ function draw(i){
   if(!D['up'+i]){ upload(i,D); D['up'+i]=true; } else { gl.bindBuffer(gl.ARRAY_BUFFER,D.buf[i]); }
   gl.uniform3f(u('uC'),(bb[0]+bb[3])/2,(bb[1]+bb[4])/2,(bb[2]+bb[5])/2); gl.uniform1f(u('uS'),s);
   gl.uniform2f(u('uRot'),Math.cos(view.yaw),Math.sin(view.yaw)); gl.uniform2f(u('uPit'),Math.cos(view.pitch),Math.sin(view.pitch));
-  gl.uniform1f(u('uRes'),w); gl.uniform1f(u('uW'),1.8*dpr); gl.uniform1f(u('uWT'),trv.checked?1.4*dpr:0);
+  gl.uniform1f(u('uRes'),w); gl.uniform1f(u('uW'),Math.max(2.4*dpr,0.30*s*w)); gl.uniform1f(u('uWT'),trv.checked?1.4*dpr:0);
   gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   const k=kOf(D,prog.value/1000); if(k>0) gl.drawArraysInstanced(gl.TRIANGLES,0,6,k);
   const fm=v=>(v/1000).toFixed(2)+' m', ti=D.info;

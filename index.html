@@ -353,18 +353,24 @@ function draw(i){
   const Yp=j=>{const a=P[3*j]-cx,b=P[3*j+1]-cy,e=P[3*j+2]-cz; return w/2-((a*syw+b*cyw)*sp+e*cp)*s;};
   const frac=prog.value/1000, k=kOf(D,frac);
   g.lineCap='round'; g.lineJoin='round';
-  // draw every move in G-code order, so later moves paint over earlier ones
-  const showT=trv.checked, F=D.fl; let cur=-2;
-  const bandOf=j=>Math.min(NB-1,Math.floor(P[3*j+5]/data[0].info.bb[5]*NB));
-  g.beginPath();
-  for(let j=0;j<k;j++){
-    const st=F[j]?bandOf(j):-1;
-    if(st===-1 && !showT) continue;
-    if(st!==cur){ if(cur!==-2) g.stroke(); g.beginPath(); cur=st;
-      if(st===-1){ g.strokeStyle='rgba(224,40,30,.9)'; g.lineWidth=1.1*dpr; } else { g.strokeStyle=col(st); g.lineWidth=1.25*dpr; } }
-    g.moveTo(X(j),Yp(j)); g.lineTo(X(j+1),Yp(j+1));
+  // draw every move in G-code order. Extrusion is drawn in short chunks, each with a dark casing under a coloured core,
+  // so that neighbouring layers/rings show a dark boundary and read like separate tubes.
+  const showT=trv.checked, F=D.fl, zmaxv=data[0].info.bb[5];
+  const bandOf=j=>Math.min(NB-1,Math.floor(P[3*j+5]/zmaxv*NB));
+  const CH=Math.max(1,Math.round(k/6000));
+  const wCore=Math.max(2.2*dpr,0.5*s), wCase=wCore+1.0*dpr;
+  let j=0;
+  while(j<k){
+    if(!F[j]){ if(!showT){j++;continue;}
+      g.beginPath(); g.strokeStyle='rgba(224,40,30,.9)'; g.lineWidth=1.1*dpr; let e=j; while(e<k&&!F[e]){g.moveTo(X(e),Yp(e));g.lineTo(X(e+1),Yp(e+1));e++;} g.stroke(); j=e; continue; }
+    const zl=Math.floor(P[3*j+5]/0.2+1e-6); let e=j;
+    g.beginPath();
+    while(e<k&&F[e]&&(e-j)<400&&Math.floor(P[3*e+5]/0.2+1e-6)===zl){g.moveTo(X(e),Yp(e));g.lineTo(X(e+1),Yp(e+1));e++;}
+    if(e===j){ e=j+1; g.beginPath(); g.moveTo(X(j),Yp(j)); g.lineTo(X(j+1),Yp(j+1)); }
+    g.strokeStyle='#0b1118'; g.lineWidth=wCase; g.stroke();
+    g.strokeStyle=col(bandOf(j)); g.lineWidth=wCore; g.stroke();
+    j=e;
   }
-  if(cur!==-2) g.stroke();
   if(k>0){ g.beginPath(); g.fillStyle='#16202b'; g.arc(X(k),Yp(k),3.2*dpr,0,6.3); g.fill(); }
   const fm=v=>(v/1000).toFixed(2)+' m', ti=D.info;
   sc[i].innerHTML='Non-extrusion distance: <b>'+fm(D.cumT[k])+'</b> of '+fm(ti.trv)+'<br>Non-extrusion moves: <b>'+D.cnt[k].toLocaleString('en-US')+'</b> of '+ti.ntrv.toLocaleString('en-US')+' &middot; <em>z</em> = <b>'+D.P[3*k+2].toFixed(1)+'</b> mm';
