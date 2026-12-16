@@ -284,7 +284,7 @@
   </div>
   <div class="gv-leg"><i class="e"></i> extrusion (colour = height) <i class="t"></i> non-extrusion move</div>
   <div class="note" id="gv-msg" style="text-align:center"></div>
-  <p class="note">The time shown is only a path-length estimate that ignores acceleration, extrusion rate and layer cooling; measured and slicer-estimated print times are in the tables above. Statistics count print moves from the first layer to the last and exclude the printer's start and end G-code. Non-extrusion distance includes the bottom layers, which are printed layer by layer in the proposed G-code as well.</p>
+  <p class="note">The time shown is only a path-length estimate that ignores acceleration, extrusion rate and layer cooling; measured and slicer-estimated print times are in the tables above.</p>
 </div>
 <style>
 .gv { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin:8px 0 14px; }
@@ -373,7 +373,6 @@ function draw(i){
   }
   if(k>0){ g.beginPath(); g.fillStyle='#16202b'; g.arc(X(k),Yp(k),3.2*dpr,0,6.3); g.fill(); }
   const fm=v=>(v/1000).toFixed(2)+' m', ti=D.info;
-  sc[i].innerHTML='Non-extrusion distance: <b>'+fm(D.cumT[k])+'</b> of '+fm(ti.trv)+'<br>Non-extrusion moves: <b>'+D.cnt[k].toLocaleString('en-US')+'</b> of '+ti.ntrv.toLocaleString('en-US')+' &middot; <em>z</em> = <b>'+D.P[3*k+2].toFixed(1)+'</b> mm'+(k>=D.n?' &middot; <b>finished</b>':'');
 }
 function redraw(){ if(pending) return; pending=true; requestAnimationFrame(()=>{pending=false; draw(0); draw(1); pct.textContent=data[0]?fmT(prog.value/1000*tMax()/SPEED):'0:00';}); }
 async function setModel(){
