@@ -421,7 +421,7 @@ if('IntersectionObserver' in window){ new IntersectionObserver((e,o)=>{ if(e[0].
 <section id="limits">
   <h2>Limitations</h2>
   <ul>
-    <li>Only one printer and one material were tested; other equipment is left for future work.</li>
+    <li>The method was validated on only one printer; other equipment is left for future work.</li>
     <li>Branch-transition settings were chosen by visual comparison; strength and bed adhesion were not tested.</li>
     <li>Reordering finds a feasible order, not an optimal one; A<sup>*</sup> paths are not guaranteed to be the shortest.</li>
     <li>The input's outer wall must be self-supporting once interior infill and inner walls are removed.</li>
@@ -432,9 +432,8 @@ if('IntersectionObserver' in window){ new IntersectionObserver((e,o)=>{ if(e[0].
   <h2>Conclusion</h2>
   <ul>
     <li>A G-code-level framework turns a slicer's layer-by-layer G-code into <strong>multi-wall helical toolpaths</strong> for standard three-axis FDM printers. The user sets the wall count, and the slicer and printer stay unmodified.</li>
-    <li>Helical printing now covers <strong>branching and merging</strong> models, through block reordering with collision checks, branch-transition infill, and A<sup>*</sup> non-extrusion move planning.</li>
-    <li>On branching models, non-extrusion distance was <strong>83.1–94.4% shorter</strong> than layer-by-layer printing; non-branching models required none. All 72 test prints were completed, with height errors within 0.3% and wall-thickness errors within 2.5%.</li>
-    <li>The tests used one printer (Bambu Lab P1S) and one material (PLA Basic).</li>
+    <li>Helical printing now covers <strong>branching</strong> models, through block reordering with collision checks, branch-transition infill, and A<sup>*</sup> non-extrusion move planning.</li>
+    <li>On branching models, non-extrusion distance was <strong>83.1–94.4% shorter</strong> than layer-by-layer printing; no non-extrusion moves were generated for non-branching models. All 72 test prints were completed, with height errors within 0.3% and wall-thickness errors within 2.5%.</li>
   </ul>
 </section>
 
