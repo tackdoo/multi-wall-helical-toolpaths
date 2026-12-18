@@ -386,6 +386,7 @@ function draw(i){
 }
 function redraw(){ if(pending) return; pending=true; requestAnimationFrame(()=>{pending=false; draw(0); draw(1); pct.textContent=data[0]?fmT(prog.value/1000*tMax()/SPEED):'0:00';}); }
 async function setModel(){
+  stop(); prog.value=0;
   msg.textContent='Loading toolpaths…';
   try{ const m=sel.value; data=await Promise.all(KEYS.map(k=>load(m,k))); msg.textContent=''; redraw(); }
   catch(err){ msg.textContent='Could not load G-code data: '+err.message; }
